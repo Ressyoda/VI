@@ -244,9 +244,7 @@ class DataItem:
 class Frame:
     def __init__(self, params: list[str]) -> None:
         n = len(params)
-        self.scopes: list[dict[str, Operand]] = [
-            {p: mem_disp(FP, 8 + 4 * (n - 1 - i)) for i, p in enumerate(params)}
-        ]
+        self.scopes: list[dict[str, Operand]] = [{p: mem_disp(FP, 8 + 4 * (n - 1 - i)) for i, p in enumerate(params)}]
         self.slot_count = 0
         self.used_slots: set[int] = set()
         self.free_regs = list(TEMP_REGS)
@@ -314,11 +312,7 @@ class Compiler:
         self.frame = Frame([])
         self.toplevel = [form for form in program if head_name(form) != "defun"]
         user = [form for form in program if head_name(form) == "defun"]
-        library = {
-            self.defun_name(f): f
-            for f in stdlib
-            if head_name(f) == "defun"
-        }
+        library = {self.defun_name(f): f for f in stdlib if head_name(f) == "defun"}
 
         for form in user:
             self.declare(form)
@@ -328,9 +322,7 @@ class Compiler:
                 self.declare(library[name], origin="stdlib.lisp:")
 
         self.global_names = {
-            name
-            for f in program + [library[n] for n in self.functions if n in library]
-            for name in setq_targets(f)
+            name for f in program + [library[n] for n in self.functions if n in library] for name in setq_targets(f)
         }
 
         self.handlers: dict[str, Handler] = {
@@ -495,10 +487,7 @@ class Compiler:
 
         name = head_name(node)
 
-        if name == "setq" and any(
-            isinstance(x, Sym) and x.name == var.name
-            for x in node.items[1::2]
-        ):
+        if name == "setq" and any(isinstance(x, Sym) and x.name == var.name for x in node.items[1::2]):
             return True
 
         if name in POINTER_UPDATES and len(node.items) > 1:
@@ -517,11 +506,7 @@ class Compiler:
         for i, arg in enumerate(args):
             op = self.value(arg)
 
-            if (
-                isinstance(arg, Sym)
-                and op.mode is not Mode.IMM
-                and any(self.may_modify(b, arg) for b in args[i + 1 :])
-            ):
+            if isinstance(arg, Sym) and op.mode is not Mode.IMM and any(self.may_modify(b, arg) for b in args[i + 1 :]):
                 tmp = self.frame.alloc_temp()
                 self.move(op, tmp)
                 op = tmp
@@ -624,9 +609,7 @@ class Compiler:
             else:
                 self.emit(Opcode.JMP, imm(0, label))
 
-        elif isinstance(test, Num) or (
-            isinstance(test, Sym) and test.name in ("t", "nil")
-        ):
+        elif isinstance(test, Num) or (isinstance(test, Sym) and test.name in ("t", "nil")):
             truth = test.value != 0 if isinstance(test, Num) else test.name == "t"
             if truth == when:
                 self.emit(Opcode.JMP, imm(0, label))
@@ -893,10 +876,7 @@ class Compiler:
         ops = self.eval_args(args)
         self.frame.release(*ops)
 
-        saved = [
-            r for r in self.frame.busy_regs
-            if dst is None or key(dst) != key(reg(r))
-        ]
+        saved = [r for r in self.frame.busy_regs if dst is None or key(dst) != key(reg(r))]
 
         for r in saved:
             self.emit(Opcode.PUSH, reg(r))
@@ -994,9 +974,7 @@ class Compiler:
         base = self.pointer(values[0])
         index = self.pointer(values[1])
 
-        access = (mem_scaled_index if scaled else mem_index)(
-            base.reg, index.reg, offset.value
-        )
+        access = (mem_scaled_index if scaled else mem_index)(base.reg, index.reg, offset.value)
 
         if store:
             val = values[2]
@@ -1114,10 +1092,7 @@ class Compiler:
         self.frame.slot_count += isa.VECTOR_LANES
         self.frame.used_slots.update(range(start, start + isa.VECTOR_LANES))
 
-        slots = [
-            mem_disp(FP, -4 * (start + 1 + i))
-            for i in range(isa.VECTOR_LANES)
-        ]
+        slots = [mem_disp(FP, -4 * (start + 1 + i)) for i in range(isa.VECTOR_LANES)]
 
         elem, ptr = self.element(base, index)
 
@@ -1206,10 +1181,7 @@ class Compiler:
                 if (
                     isinstance(expr, Sym)
                     and op.mode is not Mode.IMM
-                    and any(
-                        self.may_modify(later, expr)
-                        for later in flattened[pos + 1 :]
-                    )
+                    and any(self.may_modify(later, expr) for later in flattened[pos + 1 :])
                 ):
                     temp = self.frame.alloc_temp()
                     self.move(op, temp)
@@ -1224,10 +1196,7 @@ class Compiler:
             if (
                 leaf_index > 0
                 and head_name(vector_leaves[leaf_index - 1]) == "vload"
-                and any(
-                    self.can_mutate_memory(n)
-                    for n in flattened[pos:]
-                )
+                and any(self.can_mutate_memory(n) for n in flattened[pos:])
             ):
                 snapshot, slots = self.snapshot_vector_load(
                     scalar_values[0],
@@ -1297,10 +1266,7 @@ def setq_targets(node: Node, bound: frozenset[str] = frozenset()) -> Iterator[st
     name = head_name(node)
 
     if name == "defun" and len(node.items) >= 3 and isinstance(node.items[2], Lst):
-        params = frozenset(
-            p.name for p in node.items[2].items
-            if isinstance(p, Sym)
-        )
+        params = frozenset(p.name for p in node.items[2].items if isinstance(p, Sym))
 
         for item in node.items[3:]:
             yield from setq_targets(item, params)
@@ -1342,11 +1308,7 @@ def setq_targets(node: Node, bound: frozenset[str] = frozenset()) -> Iterator[st
             node.items[2::2],
             strict=False,
         ):
-            if (
-                isinstance(variable, Sym)
-                and variable.name not in bound
-                and variable.name not in ("t", "nil")
-            ):
+            if isinstance(variable, Sym) and variable.name not in bound and variable.name not in ("t", "nil"):
                 yield variable.name
 
             yield from setq_targets(value, bound)
@@ -1403,10 +1365,7 @@ def data_listing(addr: int, item: DataItem, values: list[int]) -> list[str]:
         else:
             note = " ".join(repr(chr(v)) for v in part) if item.text is not None else ""
 
-        lines.append(
-            f"{addr + 4 * i:04X} - "
-            f"{' '.join(f'{v:08X}' for v in part)} - {note}"
-        )
+        lines.append(f"{addr + 4 * i:04X} - {' '.join(f'{v:08X}' for v in part)} - {note}")
 
     return lines
 
@@ -1418,19 +1377,12 @@ def link(
 ) -> Image:
     labels, code_size = layout(code, data)
 
-    entries = {
-        addr: name
-        for name, addr in labels.items()
-        if name in functions
-    }
+    entries = {addr: name for name, addr in labels.items() if name in functions}
 
     words: list[int] = []
     listing: list[str] = []
 
-    instructions = [
-        item for item in code
-        if isinstance(item, Instruction)
-    ]
+    instructions = [item for item in code if isinstance(item, Instruction)]
 
     for instr in instructions:
         for op in instr.operands:
@@ -1440,26 +1392,16 @@ def link(
         at = 4 * len(words)
         chunk = instr.words()
 
-        comment = (
-            f"{entries[at]}: {instr.comment}"
-            if at in entries
-            else instr.comment
-        )
+        comment = f"{entries[at]}: {instr.comment}" if at in entries else instr.comment
 
         hexcode = " ".join(f"{w:08X}" for w in chunk)
 
-        listing.append(
-            f"{at:04X} - {hexcode} - "
-            f"{instr.mnemonic()}{' ; ' + comment if comment else ''}"
-        )
+        listing.append(f"{at:04X} - {hexcode} - {instr.mnemonic()}{' ; ' + comment if comment else ''}")
 
         words.extend(chunk)
 
     for d in data:
-        values = [
-            labels[w] if isinstance(w, str) else w & isa.WORD_MASK
-            for w in d.words
-        ]
+        values = [labels[w] if isinstance(w, str) else w & isa.WORD_MASK for w in d.words]
 
         listing.extend(data_listing(4 * len(words), d, values))
         words.extend(values)
@@ -1499,10 +1441,7 @@ def main(source_file: str, target_file: str) -> None:
     with open(target_file + ".hex", "w", encoding="utf-8") as f:
         f.write("\n".join(image.listing) + "\n")
 
-    loc = len([
-        line for line in source.splitlines()
-        if line.strip() and not line.strip().startswith(";")
-    ])
+    loc = len([line for line in source.splitlines() if line.strip() and not line.strip().startswith(";")])
 
     print(
         f"source LoC: {loc} code instr: {image.instructions} "
