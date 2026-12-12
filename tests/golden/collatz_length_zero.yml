@@ -1,0 +1,177 @@
+description: 'alg2: некорректное не положительное n'
+in_source: |
+  (defun collatz_length (n)
+    (if (<= n 0)
+        -1
+        (let ((steps 0))
+          (while (and (> n 1) (>= steps 0))
+            (if (= (rem n 2) 0)
+                (setq n (/ n 2))
+                (if (> n 715827882)
+                    (setq steps -858993460)
+                    (setq n (+ (* n 3) 1))))
+            (if (>= steps 0)
+                (setq steps (+ steps 1))))
+          steps)))
+  (print-num (collatz_length (read-num)))
+in_stdin: |-
+  0
+in_log_mode: instr
+in_log_limit: 12
+
+expected_output: |-
+  -1
+
+out_code: !!binary |
+  AQAAAhABAAAJAAAAQgAAARAAAABDAAABAQAAAEAAAAEQAAJkRAAAAQEAAAABAAACAAAAAAIAAABA
+  AAACEAAAYAIAAAABAAACAAAAAAEAAABAAAACEAAB/AEAAAAAAAAAQgAAARAAAAQgAAACOAAACBAA
+  AAA1AAABEAAAkAEAAAIQ////AAAAADAAAAEQAAGAAQAAAhAAAAA4///8IAAAAjgAAAgQAAABNgAA
+  ARAAAXQgAAACOP///BAAAAAzAAABEAABdBQAAAM4AAAIEAAAAgEAAAAgAAACAQAAABAAAAAyAAAB
+  EAABABMAAAM4AAAIEAAAAjgAAAgwAAABEAABSCAAAAI4AAAIIAAD/DYAAAEQAAEoAQAAAiAABAA4
+  ///8MAAAARAAAUgSAAADOAAACBAAAAMBAAAAEAAAAwEAAAAQAAABOAAACCAAAAI4///8EAAAADMA
+  AAEQAAFsEAAAAzj///wQAAABOP///DAAAAEQAACcAQAAAjj///wAAAAAQQAAARAAAARCAAABEAAA
+  ACAAAAI4AAAIEP//9zQAAAEQAAHAEwAAAzgAAAgQAAAKAQAAAEAAAAIQAAGIAQAAABQAAAM4AAAI
+  EAAACgIAAAARAAADEAAAMAIAAAABAAAAUQABAQEAAAABAAACAQAAAAAAAABBAAABEAAABEIAAAEQ
+  AAAAIAAAAjgAAAgQAAAANAAAARAAAjRRAAEBEAAALQEAAAI4AAAIAQAAADAAAAEQAAJEEQAAAxAA
+  AAA4AAAIAQAAAEAAAAIQAAGIAQAAAAEAAAI4AAAIAAAAAEEAAAEQAAAEQgAAARAAAAxQAAABOP//
+  /AEAAAIQAAABOP//+AEAAAIQAAAAOP//9CAAAAI4///8EAAAIDEAAAEQAAK0IAAAAjj///wQAAAK
+  MgAAARAAAvRQAAIBAQAAACAAAAIBAAAAEAAAADIAAAEQAALkAQAAAhD///84///8MAAAARAAAuxQ
+  AAABOP///DAAAAEQAAKMIAAAAjj///wQAAAtMgAAARAAA0wBAAACEP///zj///hQAAIBAQAAACAA
+  AAIBAAAAEAAAADIAAAEQAANEAQAAAhD///84///8MAAAARAAA0xQAAABOP///CAAAAI4///8EAAA
+  MDMAAAEQAAPkIAAAAjj///wQAAA5NQAAARAAA+QSAAADOP//9BAAAAoBAAAAEQAAAzj///wQAAAw
+  AgAAABAAAAMBAAAAAgAAADj///RQAAIBAQAAACAAAAIBAAAAEAAAADIAAAEQAAPUAQAAAhD///84
+  ///8MAAAARAAA9xQAAABOP///DAAAAEQAANMEgAAAzj///Q4///4AAAAAEEAAAEQAAAAKqqqqszM
+  zMw=
+
+out_code_hex: |
+  0000 - 01000002 10010000 09000000 - mov #65536 -> sp ; _start
+  000C - 42000001 10000000 - enter #0 ; _start
+  0014 - 43000001 01000000 - push r1 ; 14:28 (read-num)
+  001C - 40000001 10000264 - call 0x0264<read-num> ; 14:28 (read-num)
+  0024 - 44000001 01000000 - pop -> r1 ; 14:28 (read-num)
+  002C - 01000002 00000000 02000000 - mov r0 -> r2 ; 14:28 (read-num)
+  0038 - 40000002 10000060 02000000 - call 0x0060<collatz_length>, r2 ; 14:12 (collatz_length (read-num))
+  0044 - 01000002 00000000 01000000 - mov r0 -> r1 ; 14:12 (collatz_length (read-num))
+  0050 - 40000002 100001FC 01000000 - call 0x01fc<print-num>, r1 ; 14:1 (print-num (collatz_length (read-num)))
+  005C - 00000000 - halt ; end of program
+  0060 - 42000001 10000004 - enter #4 ; collatz_length: (defun collatz_length ...)
+  0068 - 20000002 38000008 10000000 - cmp [fp+8], #0 ; 2:3 (if (<= n 0) -1 (let ((steps 0)) (while (and (> n 1) ...
+  0074 - 35000001 10000090 - jgt 0x0090 ; 2:3 (if (<= n 0) -1 (let ((steps 0)) (while (and (> n 1) ...
+  007C - 01000002 10FFFFFF 00000000 - mov #-1 -> r0 ; 2:3 (if (<= n 0) -1 (let ((steps 0)) (while (and (> n 1) ...
+  0088 - 30000001 10000180 - jmp 0x0180 ; 2:3 (if (<= n 0) -1 (let ((steps 0)) (while (and (> n 1) ...
+  0090 - 01000002 10000000 38FFFFFC - mov #0 -> [fp-4] ; 4:7 (let ((steps 0)) (while (and (> n 1) (>= steps 0)) (i...
+  009C - 20000002 38000008 10000001 - cmp [fp+8], #1 ; 5:9 (while (and (> n 1) (>= steps 0)) (if (= (rem n 2) 0)...
+  00A8 - 36000001 10000174 - jle 0x0174 ; 5:9 (while (and (> n 1) (>= steps 0)) (if (= (rem n 2) 0)...
+  00B0 - 20000002 38FFFFFC 10000000 - cmp [fp-4], #0 ; 5:9 (while (and (> n 1) (>= steps 0)) (if (= (rem n 2) 0)...
+  00BC - 33000001 10000174 - jlt 0x0174 ; 5:9 (while (and (> n 1) (>= steps 0)) (if (= (rem n 2) 0)...
+  00C4 - 14000003 38000008 10000002 01000000 - rem [fp+8], #2 -> r1 ; 6:18 (rem n 2)
+  00D4 - 20000002 01000000 10000000 - cmp r1, #0 ; 6:11 (if (= (rem n 2) 0) (setq n (/ n 2)) (if (> n 715827...
+  00E0 - 32000001 10000100 - jnz 0x0100 ; 6:11 (if (= (rem n 2) 0) (setq n (/ n 2)) (if (> n 715827...
+  00E8 - 13000003 38000008 10000002 38000008 - div [fp+8], #2 -> [fp+8] ; 7:23 (/ n 2)
+  00F8 - 30000001 10000148 - jmp 0x0148 ; 6:11 (if (= (rem n 2) 0) (setq n (/ n 2)) (if (> n 715827...
+  0100 - 20000002 38000008 200003FC - cmp [fp+8], [0x03fc] ; 8:15 (if (> n 715827882) (setq steps -858993460) (setq n ...
+  010C - 36000001 10000128 - jle 0x0128 ; 8:15 (if (> n 715827882) (setq steps -858993460) (setq n ...
+  0114 - 01000002 20000400 38FFFFFC - mov [0x0400] -> [fp-4] ; 9:19 (setq steps -858993460)
+  0120 - 30000001 10000148 - jmp 0x0148 ; 8:15 (if (> n 715827882) (setq steps -858993460) (setq n ...
+  0128 - 12000003 38000008 10000003 01000000 - mul [fp+8], #3 -> r1 ; 10:30 (* n 3)
+  0138 - 10000003 01000000 10000001 38000008 - add r1, #1 -> [fp+8] ; 10:27 (+ (* n 3) 1)
+  0148 - 20000002 38FFFFFC 10000000 - cmp [fp-4], #0 ; 11:11 (if (>= steps 0) (setq steps (+ steps 1)))
+  0154 - 33000001 1000016C - jlt 0x016c ; 11:11 (if (>= steps 0) (setq steps (+ steps 1)))
+  015C - 10000003 38FFFFFC 10000001 38FFFFFC - add [fp-4], #1 -> [fp-4] ; 12:27 (+ steps 1)
+  016C - 30000001 1000009C - jmp 0x009c ; 5:9 (while (and (> n 1) (>= steps 0)) (if (= (rem n 2) 0)...
+  0174 - 01000002 38FFFFFC 00000000 - mov [fp-4] -> r0 ; 4:7 (let ((steps 0)) (while (and (> n 1) (>= steps 0)) (i...
+  0180 - 41000001 10000004 - ret #4 ; return from collatz_length
+  0188 - 42000001 10000000 - enter #0 ; print-neg: (defun print-neg ...)
+  0190 - 20000002 38000008 10FFFFF7 - cmp [fp+8], #-9 ; stdlib.lisp:25:3 (if (< n -9) (print-neg (/ n 10)))
+  019C - 34000001 100001C0 - jge 0x01c0 ; stdlib.lisp:25:3 (if (< n -9) (print-neg (/ n 10)))
+  01A4 - 13000003 38000008 1000000A 01000000 - div [fp+8], #10 -> r1 ; stdlib.lisp:26:18 (/ n 10)
+  01B4 - 40000002 10000188 01000000 - call 0x0188<print-neg>, r1 ; stdlib.lisp:26:7 (print-neg (/ n 10))
+  01C0 - 14000003 38000008 1000000A 02000000 - rem [fp+8], #10 -> r2 ; stdlib.lisp:27:22 (rem n 10)
+  01D0 - 11000003 10000030 02000000 01000000 - sub #48, r2 -> r1 ; stdlib.lisp:27:15 (- 48 (rem n 10))
+  01E0 - 51000101 01000000 - out 1, r1 ; stdlib.lisp:27:3 (write-char (- 48 (rem n 10)))
+  01E8 - 01000002 01000000 00000000 - mov r1 -> r0 ; stdlib.lisp:27:3 (write-char (- 48 (rem n 10)))
+  01F4 - 41000001 10000004 - ret #4 ; return from print-neg
+  01FC - 42000001 10000000 - enter #0 ; print-num: (defun print-num ...)
+  0204 - 20000002 38000008 10000000 - cmp [fp+8], #0 ; stdlib.lisp:18:14 (if (< n 0) (progn (write-char 45) n) (...
+  0210 - 34000001 10000234 - jge 0x0234 ; stdlib.lisp:18:14 (if (< n 0) (progn (write-char 45) n) (...
+  0218 - 51000101 1000002D - out 1, #45 ; stdlib.lisp:19:25 (write-char 45)
+  0220 - 01000002 38000008 01000000 - mov [fp+8] -> r1 ; stdlib.lisp:19:18 (progn (write-char 45) n)
+  022C - 30000001 10000244 - jmp 0x0244 ; stdlib.lisp:18:14 (if (< n 0) (progn (write-char 45) n) (...
+  0234 - 11000003 10000000 38000008 01000000 - sub #0, [fp+8] -> r1 ; stdlib.lisp:20:18 (- n)
+  0244 - 40000002 10000188 01000000 - call 0x0188<print-neg>, r1 ; stdlib.lisp:18:3 (print-neg (if (< n 0) (progn (write-cha...
+  0250 - 01000002 38000008 00000000 - mov [fp+8] -> r0 ; (defun print-num ...)
+  025C - 41000001 10000004 - ret #4 ; return from print-num
+  0264 - 42000001 1000000C - enter #12 ; read-num: (defun read-num ...)
+  026C - 50000001 38FFFFFC - in 0 -> [fp-4] ; stdlib.lisp:33:12 (read-char)
+  0274 - 01000002 10000001 38FFFFF8 - mov #1 -> [fp-8] ; stdlib.lisp:33:3 (let ((c (read-char)) (sign 1) (n 0)) (w...
+  0280 - 01000002 10000000 38FFFFF4 - mov #0 -> [fp-12] ; stdlib.lisp:33:3 (let ((c (read-char)) (sign 1) (n 0)) (w...
+  028C - 20000002 38FFFFFC 10000020 - cmp [fp-4], #32 ; stdlib.lisp:36:5 (while (or (= c 32) (= c 10)) (setq c (i...
+  0298 - 31000001 100002B4 - jz 0x02b4 ; stdlib.lisp:36:5 (while (or (= c 32) (= c 10)) (setq c (i...
+  02A0 - 20000002 38FFFFFC 1000000A - cmp [fp-4], #10 ; stdlib.lisp:36:5 (while (or (= c 32) (= c 10)) (setq c (i...
+  02AC - 32000001 100002F4 - jnz 0x02f4 ; stdlib.lisp:36:5 (while (or (= c 32) (= c 10)) (setq c (i...
+  02B4 - 50000201 01000000 - in 2 -> r1 ; stdlib.lisp:37:22 (in 2)
+  02BC - 20000002 01000000 10000000 - cmp r1, #0 ; stdlib.lisp:37:15 (if (= (in 2) 0) -1 (read-char))
+  02C8 - 32000001 100002E4 - jnz 0x02e4 ; stdlib.lisp:37:15 (if (= (in 2) 0) -1 (read-char))
+  02D0 - 01000002 10FFFFFF 38FFFFFC - mov #-1 -> [fp-4] ; stdlib.lisp:37:15 (if (= (in 2) 0) -1 (read-char))
+  02DC - 30000001 100002EC - jmp 0x02ec ; stdlib.lisp:37:15 (if (= (in 2) 0) -1 (read-char))
+  02E4 - 50000001 38FFFFFC - in 0 -> [fp-4] ; stdlib.lisp:37:35 (read-char)
+  02EC - 30000001 1000028C - jmp 0x028c ; stdlib.lisp:36:5 (while (or (= c 32) (= c 10)) (setq c (i...
+  02F4 - 20000002 38FFFFFC 1000002D - cmp [fp-4], #45 ; stdlib.lisp:38:5 (if (= c 45) (setq sign -1 c (if (= (in ...
+  0300 - 32000001 1000034C - jnz 0x034c ; stdlib.lisp:38:5 (if (= c 45) (setq sign -1 c (if (= (in ...
+  0308 - 01000002 10FFFFFF 38FFFFF8 - mov #-1 -> [fp-8] ; stdlib.lisp:39:9 (setq sign -1 c (if (= (in 2) 0) -1 (rea...
+  0314 - 50000201 01000000 - in 2 -> r1 ; stdlib.lisp:40:24 (in 2)
+  031C - 20000002 01000000 10000000 - cmp r1, #0 ; stdlib.lisp:40:17 (if (= (in 2) 0) -1 (read-char))
+  0328 - 32000001 10000344 - jnz 0x0344 ; stdlib.lisp:40:17 (if (= (in 2) 0) -1 (read-char))
+  0330 - 01000002 10FFFFFF 38FFFFFC - mov #-1 -> [fp-4] ; stdlib.lisp:40:17 (if (= (in 2) 0) -1 (read-char))
+  033C - 30000001 1000034C - jmp 0x034c ; stdlib.lisp:40:17 (if (= (in 2) 0) -1 (read-char))
+  0344 - 50000001 38FFFFFC - in 0 -> [fp-4] ; stdlib.lisp:40:37 (read-char)
+  034C - 20000002 38FFFFFC 10000030 - cmp [fp-4], #48 ; stdlib.lisp:41:5 (while (and (>= c 48) (<= c 57)) (setq n...
+  0358 - 33000001 100003E4 - jlt 0x03e4 ; stdlib.lisp:41:5 (while (and (>= c 48) (<= c 57)) (setq n...
+  0360 - 20000002 38FFFFFC 10000039 - cmp [fp-4], #57 ; stdlib.lisp:41:5 (while (and (>= c 48) (<= c 57)) (setq n...
+  036C - 35000001 100003E4 - jgt 0x03e4 ; stdlib.lisp:41:5 (while (and (>= c 48) (<= c 57)) (setq n...
+  0374 - 12000003 38FFFFF4 1000000A 01000000 - mul [fp-12], #10 -> r1 ; stdlib.lisp:42:18 (* n 10)
+  0384 - 11000003 38FFFFFC 10000030 02000000 - sub [fp-4], #48 -> r2 ; stdlib.lisp:42:27 (- c 48)
+  0394 - 10000003 01000000 02000000 38FFFFF4 - add r1, r2 -> [fp-12] ; stdlib.lisp:42:15 (+ (* n 10) (- c 48))
+  03A4 - 50000201 01000000 - in 2 -> r1 ; stdlib.lisp:43:22 (in 2)
+  03AC - 20000002 01000000 10000000 - cmp r1, #0 ; stdlib.lisp:43:15 (if (= (in 2) 0) -1 (read-char))
+  03B8 - 32000001 100003D4 - jnz 0x03d4 ; stdlib.lisp:43:15 (if (= (in 2) 0) -1 (read-char))
+  03C0 - 01000002 10FFFFFF 38FFFFFC - mov #-1 -> [fp-4] ; stdlib.lisp:43:15 (if (= (in 2) 0) -1 (read-char))
+  03CC - 30000001 100003DC - jmp 0x03dc ; stdlib.lisp:43:15 (if (= (in 2) 0) -1 (read-char))
+  03D4 - 50000001 38FFFFFC - in 0 -> [fp-4] ; stdlib.lisp:43:35 (read-char)
+  03DC - 30000001 1000034C - jmp 0x034c ; stdlib.lisp:41:5 (while (and (>= c 48) (<= c 57)) (setq n...
+  03E4 - 12000003 38FFFFF4 38FFFFF8 00000000 - mul [fp-12], [fp-8] -> r0 ; stdlib.lisp:44:5 (* n sign)
+  03F4 - 41000001 10000000 - ret #0 ; return from read-num
+  03FC - 2AAAAAAA - const0 const 715827882
+  0400 - CCCCCCCC - const1 const -858993460
+
+out_stdout: |
+  source LoC: 14 code instr: 97 code bytes: 1020 image bytes: 1028
+  ============================================================
+  -1
+  ticks: 559 instructions: 60
+
+out_log: |
+  DEBUG:TICK:      0 PC: 0000 SP: 0000 FP: 0000 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | mov #65536 -> sp ; _start
+  DEBUG:TICK:      9 PC: 000C SP: 10000 FP: 0000 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | enter #0 ; _start
+  DEBUG:TICK:     18 PC: 0014 SP: FFFC FP: FFFC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | push r1 ; 14:28 (read-num)
+  DEBUG:TICK:     25 PC: 001C SP: FFF8 FP: FFFC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | call 0x0264 ; 14:28 (read-num)
+  DEBUG:TICK:     34 PC: 0264 SP: FFF4 FP: FFFC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | enter #12 ; read-num: (defun read-num ...)
+  DEBUG:TICK:     43 PC: 026C SP: FFE4 FP: FFF0 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | in 0 -> [fp-4] ; stdlib.lisp:33:12 (read-char)
+  DEBUG:TICK:     46 input: '0'
+  DEBUG:TICK:     51 PC: 0274 SP: FFE4 FP: FFF0 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | mov #1 -> [fp-8] ; stdlib.lisp:33:3 (let ((c (read-char)) (sign 1) (n 0)) (w...
+  DEBUG:TICK:     61 PC: 0280 SP: FFE4 FP: FFF0 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | mov #0 -> [fp-12] ; stdlib.lisp:33:3 (let ((c (read-char)) (sign 1) (n 0)) (w...
+  DEBUG:TICK:     71 PC: 028C SP: FFE4 FP: FFF0 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | cmp [fp-4], #32 ; stdlib.lisp:36:5 (while (or (= c 32) (= c 10)) (setq c (i...
+  DEBUG:TICK:     81 PC: 0298 SP: FFE4 FP: FFF0 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | jz 0x02b4 ; stdlib.lisp:36:5 (while (or (= c 32) (= c 10)) (setq c (i...
+  DEBUG:TICK:     87 PC: 02A0 SP: FFE4 FP: FFF0 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | cmp [fp-4], #10 ; stdlib.lisp:36:5 (while (or (= c 32) (= c 10)) (setq c (i...
+  DEBUG:TICK:     97 PC: 02AC SP: FFE4 FP: FFF0 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | jnz 0x02f4 ; stdlib.lisp:36:5 (while (or (= c 32) (= c 10)) (setq c (i...
+  DEBUG:TICK:    423 output: '-'
+  DEBUG:TICK:    513 output: '1'
+  INFO:output_buffer: '-1'
+
+out_output: |-
+  -1
+
+out_ticks: 559
+out_instructions: 60
+out_last_input_tick: 46
+out_first_output_tick: 423

@@ -1,0 +1,84 @@
+description: Pascal-строка в памяти, print-str и OUT
+in_source: |
+  (print-str "Hello, World!\n")
+in_stdin: |
+in_log_mode: instr
+in_log_limit: 12
+
+expected_output: |
+  Hello, World!
+
+out_code: !!binary |
+  AQAAAhABAAAJAAAAQgAAARAAAABAAAACEAAAJBAAAMQAAAAAQgAAARAAAAgBAAACEAAAADj///wB
+  AAACOAAACAEAAAABAAACMQAAADj///ggAAACOP///Dj///g0AAABEAAAsBgAAAM4///8EAAAAgIA
+  AAAQAAADAgAAADgAAAgCAAAAAQAAAjIAAAQBAAAAUQABAQEAAAAQAAADOP///BAAAAE4///8MAAA
+  ARAAAFABAAACOAAACAAAAABBAAABEAAABAAAAA4AAABIAAAAZQAAAGwAAABsAAAAbwAAACwAAAAg
+  AAAAVwAAAG8AAAByAAAAbAAAAGQAAAAhAAAACg==
+
+out_code_hex: |
+  0000 - 01000002 10010000 09000000 - mov #65536 -> sp ; _start
+  000C - 42000001 10000000 - enter #0 ; _start
+  0014 - 40000002 10000024 100000C4 - call 0x0024<print-str>, #196<str0> ; 1:1 (print-str "Hello, World!\n")
+  0020 - 00000000 - halt ; end of program
+  0024 - 42000001 10000008 - enter #8 ; print-str: (defun print-str ...)
+  002C - 01000002 10000000 38FFFFFC - mov #0 -> [fp-4] ; stdlib.lisp:9:3 (let ((i 0) (n (length s))) (while (< i n...
+  0038 - 01000002 38000008 01000000 - mov [fp+8] -> r1 ; stdlib.lisp:10:12 (length s)
+  0044 - 01000002 31000000 38FFFFF8 - mov [r1] -> [fp-8] ; stdlib.lisp:10:12 (length s)
+  0050 - 20000002 38FFFFFC 38FFFFF8 - cmp [fp-4], [fp-8] ; stdlib.lisp:11:5 (while (< i n) (write-char (aref s i)) (...
+  005C - 34000001 100000B0 - jge 0x00b0 ; stdlib.lisp:11:5 (while (< i n) (write-char (aref s i)) (...
+  0064 - 18000003 38FFFFFC 10000002 02000000 - shl [fp-4], #2 -> r2 ; stdlib.lisp:12:19 (aref s i)
+  0074 - 10000003 02000000 38000008 02000000 - add r2, [fp+8] -> r2 ; stdlib.lisp:12:19 (aref s i)
+  0084 - 01000002 32000004 01000000 - mov [r2+4] -> r1 ; stdlib.lisp:12:19 (aref s i)
+  0090 - 51000101 01000000 - out 1, r1 ; stdlib.lisp:12:7 (write-char (aref s i))
+  0098 - 10000003 38FFFFFC 10000001 38FFFFFC - add [fp-4], #1 -> [fp-4] ; stdlib.lisp:13:15 (+ i 1)
+  00A8 - 30000001 10000050 - jmp 0x0050 ; stdlib.lisp:11:5 (while (< i n) (write-char (aref s i)) (...
+  00B0 - 01000002 38000008 00000000 - mov [fp+8] -> r0 ; stdlib.lisp:9:3 (let ((i 0) (n (length s))) (while (< i n...
+  00BC - 41000001 10000004 - ret #4 ; return from print-str
+  00C4 - 0000000E 00000048 00000065 0000006C - str0 pstr "Hello, World!\n"
+  00D4 - 0000006C 0000006F 0000002C 00000020 - 'l' 'o' ',' ' '
+  00E4 - 00000057 0000006F 00000072 0000006C - 'W' 'o' 'r' 'l'
+  00F4 - 00000064 00000021 0000000A - 'd' '!' '\n'
+
+out_stdout: |
+  source LoC: 1 code instr: 18 code bytes: 196 image bytes: 256
+  ============================================================
+  Hello, World!
+
+  ticks: 1277 instructions: 124
+
+out_log: |
+  DEBUG:TICK:      0 PC: 0000 SP: 0000 FP: 0000 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | mov #65536 -> sp ; _start
+  DEBUG:TICK:      9 PC: 000C SP: 10000 FP: 0000 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | enter #0 ; _start
+  DEBUG:TICK:     18 PC: 0014 SP: FFFC FP: FFFC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | call 0x0024, #196 ; 1:1 (print-str "Hello, World!\n")
+  DEBUG:TICK:     32 PC: 0024 SP: FFF4 FP: FFFC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | enter #8 ; print-str: (defun print-str ...)
+  DEBUG:TICK:     41 PC: 002C SP: FFE8 FP: FFF0 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | mov #0 -> [fp-4] ; stdlib.lisp:9:3 (let ((i 0) (n (length s))) (while (< i n...
+  DEBUG:TICK:     51 PC: 0038 SP: FFE8 FP: FFF0 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | mov [fp+8] -> r1 ; stdlib.lisp:10:12 (length s)
+  DEBUG:TICK:     61 PC: 0044 SP: FFE8 FP: FFF0 NZVC: 0000 R: 0 196 0 0 0 0 0 0 | mov [r1] -> [fp-8] ; stdlib.lisp:10:12 (length s)
+  DEBUG:TICK:     72 PC: 0050 SP: FFE8 FP: FFF0 NZVC: 0000 R: 0 196 0 0 0 0 0 0 | cmp [fp-4], [fp-8] ; stdlib.lisp:11:5 (while (< i n) (write-char (aref s i)) (...
+  DEBUG:TICK:     83 PC: 005C SP: FFE8 FP: FFF0 NZVC: 1001 R: 0 196 0 0 0 0 0 0 | jge 0x00b0 ; stdlib.lisp:11:5 (while (< i n) (write-char (aref s i)) (...
+  DEBUG:TICK:     89 PC: 0064 SP: FFE8 FP: FFF0 NZVC: 1001 R: 0 196 0 0 0 0 0 0 | shl [fp-4], #2 -> r2 ; stdlib.lisp:12:19 (aref s i)
+  DEBUG:TICK:    103 PC: 0074 SP: FFE8 FP: FFF0 NZVC: 0100 R: 0 196 0 0 0 0 0 0 | add r2, [fp+8] -> r2 ; stdlib.lisp:12:19 (aref s i)
+  DEBUG:TICK:    117 PC: 0084 SP: FFE8 FP: FFF0 NZVC: 0000 R: 0 196 196 0 0 0 0 0 | mov [r2+4] -> r1 ; stdlib.lisp:12:19 (aref s i)
+  DEBUG:TICK:    133 output: 'H'
+  DEBUG:TICK:    216 output: 'e'
+  DEBUG:TICK:    299 output: 'l'
+  DEBUG:TICK:    382 output: 'l'
+  DEBUG:TICK:    465 output: 'o'
+  DEBUG:TICK:    548 output: ','
+  DEBUG:TICK:    631 output: ' '
+  DEBUG:TICK:    714 output: 'W'
+  DEBUG:TICK:    797 output: 'o'
+  DEBUG:TICK:    880 output: 'r'
+  DEBUG:TICK:    963 output: 'l'
+  DEBUG:TICK:   1046 output: 'd'
+  DEBUG:TICK:   1129 output: '!'
+  DEBUG:TICK:   1212 output: '\n'
+  INFO:output_buffer: 'Hello, World!\n'
+
+out_output: |
+  Hello, World!
+
+out_ticks: 1277
+out_instructions: 124
+out_last_input_tick: -1
+out_first_output_tick: 133

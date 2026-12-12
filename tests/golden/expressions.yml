@@ -1,0 +1,109 @@
+description: 'Lisp: выражения как значения, let, setq, if, loop, n-арная арифметика'
+in_source: |
+  (setq x (let ((a 2) (b 3)) (+ a b)))
+  (print-num (if (> x 4) (setq x (+ x 7)) -1))
+  (write-char 32)
+  (print-num (loop ((n 0)) (if (>= n 3) n (recur (+ n 1)))))
+  (write-char 32)
+  (print-num (logxor 12 10))
+in_stdin: |
+in_log_mode: instr
+in_log_limit: 12
+
+expected_output: |-
+  12 3 6
+
+out_code: !!binary |
+  AQAAAhABAAAJAAAAQgAAARAAAAgBAAACEAAAAjj///wBAAACEAAAAzj///gQAAADOP///Dj///gg
+  AAH8IAAAAiAAAfwQAAAENgAAARAAAHQQAAADIAAB/BAAAAcgAAH8AQAAAiAAAfwBAAAAMAAAARAA
+  AIABAAACEP///wEAAABAAAACEAABlAEAAABRAAEBEAAAIAEAAAIQAAAAOP///CAAAAI4///8EAAA
+  AzMAAAEQAADIAQAAAjj///wBAAAAMAAAARAAAOwQAAADOP///BAAAAECAAAAAQAAAgIAAAA4///8
+  MAAAARAAAKBAAAACEAABlAEAAABRAAEBEAAAIBcAAAMQAAAMEAAACgEAAABAAAACEAABlAEAAAAA
+  AAAAQgAAARAAAAAgAAACOAAACBD///c0AAABEAABWBMAAAM4AAAIEAAACgEAAABAAAACEAABIAEA
+  AAAUAAADOAAACBAAAAoCAAAAEQAAAxAAADACAAAAAQAAAFEAAQEBAAAAAQAAAgEAAAAAAAAAQQAA
+  ARAAAARCAAABEAAAACAAAAI4AAAIEAAAADQAAAEQAAHMUQABARAAAC0BAAACOAAACAEAAAAwAAAB
+  EAAB3BEAAAMQAAAAOAAACAEAAABAAAACEAABIAEAAAABAAACOAAACAAAAABBAAABEAAABAAAAAA=
+
+out_code_hex: |
+  0000 - 01000002 10010000 09000000 - mov #65536 -> sp ; _start
+  000C - 42000001 10000008 - enter #8 ; _start
+  0014 - 01000002 10000002 38FFFFFC - mov #2 -> [fp-4] ; 1:9 (let ((a 2) (b 3)) (+ a b))
+  0020 - 01000002 10000003 38FFFFF8 - mov #3 -> [fp-8] ; 1:9 (let ((a 2) (b 3)) (+ a b))
+  002C - 10000003 38FFFFFC 38FFFFF8 200001FC - add [fp-4], [fp-8] -> [0x01fc]<x> ; 1:28 (+ a b)
+  003C - 20000002 200001FC 10000004 - cmp [0x01fc]<x>, #4 ; 2:12 (if (> x 4) (setq x (+ x 7)) -1)
+  0048 - 36000001 10000074 - jle 0x0074 ; 2:12 (if (> x 4) (setq x (+ x 7)) -1)
+  0050 - 10000003 200001FC 10000007 200001FC - add [0x01fc]<x>, #7 -> [0x01fc]<x> ; 2:32 (+ x 7)
+  0060 - 01000002 200001FC 01000000 - mov [0x01fc]<x> -> r1 ; 2:24 (setq x (+ x 7))
+  006C - 30000001 10000080 - jmp 0x0080 ; 2:12 (if (> x 4) (setq x (+ x 7)) -1)
+  0074 - 01000002 10FFFFFF 01000000 - mov #-1 -> r1 ; 2:12 (if (> x 4) (setq x (+ x 7)) -1)
+  0080 - 40000002 10000194 01000000 - call 0x0194<print-num>, r1 ; 2:1 (print-num (if (> x 4) (setq x (+ x 7)) -1))
+  008C - 51000101 10000020 - out 1, #32 ; 3:1 (write-char 32)
+  0094 - 01000002 10000000 38FFFFFC - mov #0 -> [fp-4] ; 4:12 (loop ((n 0)) (if (>= n 3) n (recur (+ n 1))))
+  00A0 - 20000002 38FFFFFC 10000003 - cmp [fp-4], #3 ; 4:26 (if (>= n 3) n (recur (+ n 1)))
+  00AC - 33000001 100000C8 - jlt 0x00c8 ; 4:26 (if (>= n 3) n (recur (+ n 1)))
+  00B4 - 01000002 38FFFFFC 01000000 - mov [fp-4] -> r1 ; 4:26 (if (>= n 3) n (recur (+ n 1)))
+  00C0 - 30000001 100000EC - jmp 0x00ec ; 4:26 (if (>= n 3) n (recur (+ n 1)))
+  00C8 - 10000003 38FFFFFC 10000001 02000000 - add [fp-4], #1 -> r2 ; 4:48 (+ n 1)
+  00D8 - 01000002 02000000 38FFFFFC - mov r2 -> [fp-4] ; 4:41 (recur (+ n 1))
+  00E4 - 30000001 100000A0 - jmp 0x00a0 ; 4:41 (recur (+ n 1))
+  00EC - 40000002 10000194 01000000 - call 0x0194<print-num>, r1 ; 4:1 (print-num (loop ((n 0)) (if (>= n 3) n (recur (+ n 1...
+  00F8 - 51000101 10000020 - out 1, #32 ; 5:1 (write-char 32)
+  0100 - 17000003 1000000C 1000000A 01000000 - xor #12, #10 -> r1 ; 6:12 (logxor 12 10)
+  0110 - 40000002 10000194 01000000 - call 0x0194<print-num>, r1 ; 6:1 (print-num (logxor 12 10))
+  011C - 00000000 - halt ; end of program
+  0120 - 42000001 10000000 - enter #0 ; print-neg: (defun print-neg ...)
+  0128 - 20000002 38000008 10FFFFF7 - cmp [fp+8], #-9 ; stdlib.lisp:25:3 (if (< n -9) (print-neg (/ n 10)))
+  0134 - 34000001 10000158 - jge 0x0158 ; stdlib.lisp:25:3 (if (< n -9) (print-neg (/ n 10)))
+  013C - 13000003 38000008 1000000A 01000000 - div [fp+8], #10 -> r1 ; stdlib.lisp:26:18 (/ n 10)
+  014C - 40000002 10000120 01000000 - call 0x0120<print-neg>, r1 ; stdlib.lisp:26:7 (print-neg (/ n 10))
+  0158 - 14000003 38000008 1000000A 02000000 - rem [fp+8], #10 -> r2 ; stdlib.lisp:27:22 (rem n 10)
+  0168 - 11000003 10000030 02000000 01000000 - sub #48, r2 -> r1 ; stdlib.lisp:27:15 (- 48 (rem n 10))
+  0178 - 51000101 01000000 - out 1, r1 ; stdlib.lisp:27:3 (write-char (- 48 (rem n 10)))
+  0180 - 01000002 01000000 00000000 - mov r1 -> r0 ; stdlib.lisp:27:3 (write-char (- 48 (rem n 10)))
+  018C - 41000001 10000004 - ret #4 ; return from print-neg
+  0194 - 42000001 10000000 - enter #0 ; print-num: (defun print-num ...)
+  019C - 20000002 38000008 10000000 - cmp [fp+8], #0 ; stdlib.lisp:18:14 (if (< n 0) (progn (write-char 45) n) (...
+  01A8 - 34000001 100001CC - jge 0x01cc ; stdlib.lisp:18:14 (if (< n 0) (progn (write-char 45) n) (...
+  01B0 - 51000101 1000002D - out 1, #45 ; stdlib.lisp:19:25 (write-char 45)
+  01B8 - 01000002 38000008 01000000 - mov [fp+8] -> r1 ; stdlib.lisp:19:18 (progn (write-char 45) n)
+  01C4 - 30000001 100001DC - jmp 0x01dc ; stdlib.lisp:18:14 (if (< n 0) (progn (write-char 45) n) (...
+  01CC - 11000003 10000000 38000008 01000000 - sub #0, [fp+8] -> r1 ; stdlib.lisp:20:18 (- n)
+  01DC - 40000002 10000120 01000000 - call 0x0120<print-neg>, r1 ; stdlib.lisp:18:3 (print-neg (if (< n 0) (progn (write-cha...
+  01E8 - 01000002 38000008 00000000 - mov [fp+8] -> r0 ; (defun print-num ...)
+  01F4 - 41000001 10000004 - ret #4 ; return from print-num
+  01FC - 00000000 - var_x var x
+
+out_stdout: |
+  source LoC: 6 code instr: 46 code bytes: 508 image bytes: 512
+  ============================================================
+  12 3 6
+  ticks: 934 instructions: 92
+
+out_log: |
+  DEBUG:TICK:      0 PC: 0000 SP: 0000 FP: 0000 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | mov #65536 -> sp ; _start
+  DEBUG:TICK:      9 PC: 000C SP: 10000 FP: 0000 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | enter #8 ; _start
+  DEBUG:TICK:     18 PC: 0014 SP: FFF4 FP: FFFC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | mov #2 -> [fp-4] ; 1:9 (let ((a 2) (b 3)) (+ a b))
+  DEBUG:TICK:     28 PC: 0020 SP: FFF4 FP: FFFC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | mov #3 -> [fp-8] ; 1:9 (let ((a 2) (b 3)) (+ a b))
+  DEBUG:TICK:     38 PC: 002C SP: FFF4 FP: FFFC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | add [fp-4], [fp-8] -> [0x01fc] ; 1:28 (+ a b)
+  DEBUG:TICK:     54 PC: 003C SP: FFF4 FP: FFFC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | cmp [0x01fc], #4 ; 2:12 (if (> x 4) (setq x (+ x 7)) -1)
+  DEBUG:TICK:     64 PC: 0048 SP: FFF4 FP: FFFC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | jle 0x0074 ; 2:12 (if (> x 4) (setq x (+ x 7)) -1)
+  DEBUG:TICK:     70 PC: 0050 SP: FFF4 FP: FFFC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | add [0x01fc], #7 -> [0x01fc] ; 2:32 (+ x 7)
+  DEBUG:TICK:     85 PC: 0060 SP: FFF4 FP: FFFC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | mov [0x01fc] -> r1 ; 2:24 (setq x (+ x 7))
+  DEBUG:TICK:     95 PC: 006C SP: FFF4 FP: FFFC NZVC: 0000 R: 0 12 0 0 0 0 0 0 | jmp 0x0080 ; 2:12 (if (> x 4) (setq x (+ x 7)) -1)
+  DEBUG:TICK:    102 PC: 0080 SP: FFF4 FP: FFFC NZVC: 0000 R: 0 12 0 0 0 0 0 0 | call 0x0194, r1 ; 2:1 (print-num (if (> x 4) (setq x (+ x 7)) -1))
+  DEBUG:TICK:    116 PC: 0194 SP: FFEC FP: FFFC NZVC: 0000 R: 0 12 0 0 0 0 0 0 | enter #0 ; print-num: (defun print-num ...)
+  DEBUG:TICK:    282 output: '1'
+  DEBUG:TICK:    336 output: '2'
+  DEBUG:TICK:    385 output: ' '
+  DEBUG:TICK:    699 output: '3'
+  DEBUG:TICK:    748 output: ' '
+  DEBUG:TICK:    888 output: '6'
+  INFO:output_buffer: '12 3 6'
+
+out_output: |-
+  12 3 6
+
+out_ticks: 934
+out_instructions: 92
+out_last_input_tick: -1
+out_first_output_tick: 282

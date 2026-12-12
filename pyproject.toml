@@ -1,0 +1,98 @@
+[tool.poetry]
+name = "csa-lab4-lisp"
+version = "1.0.0"
+description = "Lisp translator and microcoded CISC processor model (CSA lab 4)."
+authors = ["fareater"]
+readme = "README.md"
+package-mode = false
+
+[tool.poetry.dependencies]
+python = ">=3.11,<4.0"
+
+[tool.poetry.group.dev.dependencies]
+coverage = "^7.6"
+mypy = ">=1.13"
+pytest = "^8.3"
+"ruamel.yaml" = ">=0.17"
+ruff = ">=0.11"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "isa.py", "microcode.py", "machine.py", "translator.py"]
+enable_assertion_pass_hook = true
+addopts = "--doctest-modules"
+log_format = "%(levelname)-7s %(module)s:%(funcName)-13s %(message)s"
+
+[tool.coverage.run]
+omit = ["*_test.py"]
+
+[tool.mypy]
+files = ["isa.py", "microcode.py", "machine.py", "translator.py", "generate_goldens.py", "tests"]
+strict = true
+python_version = "3.11"
+
+[[tool.mypy.overrides]]
+module = ["pytest_golden.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = [
+    "F",     # pyflakes
+    "E",     # pycodestyle errors
+    "W",     # pycodestyle warnings
+    "N",     # pep8-naming
+    "I",     # isort
+    "C90",   # mccabe: цикломатическая сложность
+    "UP",    # pyupgrade
+    "ERA",   # закомментированный код
+    "YTT",   # sys.version
+    "ASYNC", # async
+    "A",     # затенение встроенных имён
+    "B",     # flake8-bugbear
+    "C4",    # comprehensions
+    "COM",   # запятые
+    "FA",    # future annotations
+    "ICN",   # соглашения об импортах
+    "INP",   # __init__.py
+    "PIE",   # flake8-pie
+    "PT",    # pytest-style
+    "Q",     # кавычки
+    "RET",   # return
+    "SIM",   # упрощения
+    "PTH",   # pathlib
+    "TRY",   # try/except
+    "PL",    # pylint
+    "RUF",   # ruff
+]
+ignore = [
+    "COM812",  # конфликтует с форматтером
+    "E501",    # длина строки контролируется форматтером
+    "INP001",  # совместимость с оболочками и скриптами
+    "UP032",   # str.format вместо f-строк -- в стиле примера
+    "PTH123",  # open() понятнее Path.open() для не-Python программистов
+    "PTH118",  # os.path.join -- в стиле примера
+    "PTH120",  # os.path.dirname -- в стиле примера
+    "PTH100",  # os.path.abspath -- в стиле примера
+    "PTH110",  # os.path.exists -- в стиле примера
+    "RUF001",  # кириллица в строках
+    "RUF002",  # кириллица в docstring
+    "RUF003",  # кириллица в комментариях
+    "PLR2004", # магические числа: битовые поля ISA естественно задаются числами
+    "PLR0913", # число аргументов: интерфейс simulation повторяет CLI
+    "TRY003",  # длинные сообщения исключений -- это сообщения транслятора
+    "EM101",
+    "EM102",
+]
+unfixable = [
+    "ERA001", # закомментированный код не удаляется автоматически
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10

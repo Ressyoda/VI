@@ -1,0 +1,272 @@
+description: SIMD VLD/VST/VADD/VSUB/VMUL/VDIV/VSEQ/VSPLAT
+in_source: |
+  (setq a (make-vector 4 0))
+  (setq b (make-vector 4 0))
+  (setq c (make-vector 4 0))
+  (aset a 0 8) (aset a 1 16) (aset a 2 24) (aset a 3 32)
+  (aset b 0 2) (aset b 1 4) (aset b 2 6) (aset b 3 8)
+  (vstore c 0 (v+ (vload a 0) (vload b 0)))
+  (print-num (aref c 0)) (write-char 32) (print-num (aref c 3)) (write-char 10)
+  (vstore c 0 (v- (vload a 0) (vload b 0)))
+  (print-num (aref c 0)) (write-char 32) (print-num (aref c 3)) (write-char 10)
+  (vstore c 0 (v* (vload a 0) (vload b 0)))
+  (print-num (aref c 0)) (write-char 32) (print-num (aref c 3)) (write-char 10)
+  (vstore c 0 (v/ (vload a 0) (vload b 0)))
+  (print-num (aref c 0)) (write-char 32) (print-num (aref c 3)) (write-char 10)
+  (vstore c 0 (v= (vload a 0) (vsplat 16)))
+  (print-num (aref c 0)) (write-char 32) (print-num (aref c 1))
+in_stdin: |
+in_log_mode: instr
+in_log_limit: 12
+
+expected_output: |-
+  10 40
+  6 24
+  16 256
+  4 4
+  0 1
+
+out_code: !!binary |
+  AQAAAhABAAAJAAAAQgAAARAAAABAAAADEAAEEBAAAAQQAAAAAQAAAgAAAAAgAAYwQAAAAxAABBAQ
+  AAAEEAAAAAEAAAIAAAAAIAAGNEAAAAMQAAQQEAAABBAAAAABAAACAAAAACAABjgBAAACIAAGMAEA
+  AAABAAACEAAACDEAAAQBAAACIAAGMAEAAAABAAACEAAAEDEAAAgBAAACIAAGMAEAAAABAAACEAAA
+  GDEAAAwBAAACIAAGMAEAAAABAAACEAAAIDEAABABAAACIAAGNAEAAAABAAACEAAAAjEAAAQBAAAC
+  IAAGNAEAAAABAAACEAAABDEAAAgBAAACIAAGNAEAAAABAAACEAAABjEAAAwBAAACIAAGNAEAAAAB
+  AAACEAAACDEAABABAAACIAAGMAEAAABgAAABMQAABAEAAAIgAAY0AQAAAGAQAAExAAAEcAAQAAEA
+  AAIgAAY4AQAAAGEAAAExAAAEAQAAAiAABjgCAAAAAQAAAjIAAAQBAAAAQAAAAhAABcgBAAAAUQAB
+  ARAAACABAAACIAAGOAIAAAABAAACMgAAEAEAAABAAAACEAAFyAEAAABRAAEBEAAACgEAAAIgAAYw
+  AQAAAGAAAAExAAAEAQAAAiAABjQBAAAAYBAAATEAAARxABAAAQAAAiAABjgBAAAAYQAAATEAAAQB
+  AAACIAAGOAIAAAABAAACMgAABAEAAABAAAACEAAFyAEAAABRAAEBEAAAIAEAAAIgAAY4AgAAAAEA
+  AAIyAAAQAQAAAEAAAAIQAAXIAQAAAFEAAQEQAAAKAQAAAiAABjABAAAAYAAAATEAAAQBAAACIAAG
+  NAEAAABgEAABMQAABHIAEAABAAACIAAGOAEAAABhAAABMQAABAEAAAIgAAY4AgAAAAEAAAIyAAAE
+  AQAAAEAAAAIQAAXIAQAAAFEAAQEQAAAgAQAAAiAABjgCAAAAAQAAAjIAABABAAAAQAAAAhAABcgB
+  AAAAUQABARAAAAoBAAACIAAGMAEAAABgAAABMQAABAEAAAIgAAY0AQAAAGAQAAExAAAEcwAQAAEA
+  AAIgAAY4AQAAAGEAAAExAAAEAQAAAiAABjgCAAAAAQAAAjIAAAQBAAAAQAAAAhAABcgBAAAAUQAB
+  ARAAACABAAACIAAGOAIAAAABAAACMgAAEAEAAABAAAACEAAFyAEAAABRAAEBEAAACgEAAAIgAAYw
+  AQAAAGAAAAExAAAEYhAAARAAABB8ABAAAQAAAiAABjgBAAAAYQAAATEAAAQBAAACIAAGOAIAAAAB
+  AAACMgAABAEAAABAAAACEAAFyAEAAABRAAEBEAAAIAEAAAIgAAY4AgAAAAEAAAIyAAAIAQAAAEAA
+  AAIQAAXIAQAAAAAAAABCAAABEAAADCAAAAI4AAAMEAAAADMAAAEQAARAIAAAAjgAAAwQAD//NgAA
+  ARAABFQBAAACEAAAAAAAAAAwAAABEAAFTAEAAAIgAAY8OP///AEAAAIQAAAAOP//+BIAAAM4AAAM
+  EAAABAEAAAAQAAAEIAAGPBAAAAQBAAAAOP//9AEAAAIJAAAAAQAAACAAAAI4///0AQAAADMAAAEQ
+  AATEAQAAAhAAAAAAAAAAMAAAARAABUwBAAACOP//9CAABjwBAAACOP///AEAAAABAAACOAAADDEA
+  AAAgAAACOP//+DgAAAw0AAABEAAFQBgAAAM4///4EAAAAgEAAAAQAAADAQAAADj///wBAAAAAQAA
+  AjgAAAgxAAAEEAAAAzj///gQAAABOP//+DAAAAEQAAToAQAAAjj///wAAAAAQQAAARAAAAhCAAAB
+  EAAAACAAAAI4AAAIEP//9zQAAAEQAAWMEwAAAzgAAAgQAAAKAQAAAEAAAAIQAAVUAQAAABQAAAM4
+  AAAIEAAACgIAAAARAAADEAAAMAIAAAABAAAAUQABAQEAAAABAAACAQAAAAAAAABBAAABEAAABEIA
+  AAEQAAAAIAAAAjgAAAgQAAAANAAAARAABgBRAAEBEAAALQEAAAI4AAAIAQAAADAAAAEQAAYQEQAA
+  AxAAAAA4AAAIAQAAAEAAAAIQAAVUAQAAAAEAAAI4AAAIAAAAAEEAAAEQAAAEAAAAAAAAAAAAAAAA
+  AAAGQA==
+
+out_code_hex: |
+  0000 - 01000002 10010000 09000000 - mov #65536 -> sp ; _start
+  000C - 42000001 10000000 - enter #0 ; _start
+  0014 - 40000003 10000410 10000004 10000000 - call 0x0410<make-vector>, #4, #0 ; 1:9 (make-vector 4 0)
+  0024 - 01000002 00000000 20000630 - mov r0 -> [0x0630]<a> ; 1:9 (make-vector 4 0)
+  0030 - 40000003 10000410 10000004 10000000 - call 0x0410<make-vector>, #4, #0 ; 2:9 (make-vector 4 0)
+  0040 - 01000002 00000000 20000634 - mov r0 -> [0x0634]<b> ; 2:9 (make-vector 4 0)
+  004C - 40000003 10000410 10000004 10000000 - call 0x0410<make-vector>, #4, #0 ; 3:9 (make-vector 4 0)
+  005C - 01000002 00000000 20000638 - mov r0 -> [0x0638]<c> ; 3:9 (make-vector 4 0)
+  0068 - 01000002 20000630 01000000 - mov [0x0630]<a> -> r1 ; 4:1 (aset a 0 8)
+  0074 - 01000002 10000008 31000004 - mov #8 -> [r1+4] ; 4:1 (aset a 0 8)
+  0080 - 01000002 20000630 01000000 - mov [0x0630]<a> -> r1 ; 4:14 (aset a 1 16)
+  008C - 01000002 10000010 31000008 - mov #16 -> [r1+8] ; 4:14 (aset a 1 16)
+  0098 - 01000002 20000630 01000000 - mov [0x0630]<a> -> r1 ; 4:28 (aset a 2 24)
+  00A4 - 01000002 10000018 3100000C - mov #24 -> [r1+12] ; 4:28 (aset a 2 24)
+  00B0 - 01000002 20000630 01000000 - mov [0x0630]<a> -> r1 ; 4:42 (aset a 3 32)
+  00BC - 01000002 10000020 31000010 - mov #32 -> [r1+16] ; 4:42 (aset a 3 32)
+  00C8 - 01000002 20000634 01000000 - mov [0x0634]<b> -> r1 ; 5:1 (aset b 0 2)
+  00D4 - 01000002 10000002 31000004 - mov #2 -> [r1+4] ; 5:1 (aset b 0 2)
+  00E0 - 01000002 20000634 01000000 - mov [0x0634]<b> -> r1 ; 5:14 (aset b 1 4)
+  00EC - 01000002 10000004 31000008 - mov #4 -> [r1+8] ; 5:14 (aset b 1 4)
+  00F8 - 01000002 20000634 01000000 - mov [0x0634]<b> -> r1 ; 5:27 (aset b 2 6)
+  0104 - 01000002 10000006 3100000C - mov #6 -> [r1+12] ; 5:27 (aset b 2 6)
+  0110 - 01000002 20000634 01000000 - mov [0x0634]<b> -> r1 ; 5:40 (aset b 3 8)
+  011C - 01000002 10000008 31000010 - mov #8 -> [r1+16] ; 5:40 (aset b 3 8)
+  0128 - 01000002 20000630 01000000 - mov [0x0630]<a> -> r1 ; 6:1 (vstore c 0 (v+ (vload a 0) (vload b 0)))
+  0134 - 60000001 31000004 - vld [r1+4] -> v0 ; 6:1 (vstore c 0 (v+ (vload a 0) (vload b 0)))
+  013C - 01000002 20000634 01000000 - mov [0x0634]<b> -> r1 ; 6:1 (vstore c 0 (v+ (vload a 0) (vload b 0)))
+  0148 - 60100001 31000004 - vld [r1+4] -> v1 ; 6:1 (vstore c 0 (v+ (vload a 0) (vload b 0)))
+  0150 - 70001000 - vadd v0, v1 -> v0 ; 6:1 (vstore c 0 (v+ (vload a 0) (vload b 0)))
+  0154 - 01000002 20000638 01000000 - mov [0x0638]<c> -> r1 ; 6:1 (vstore c 0 (v+ (vload a 0) (vload b 0)))
+  0160 - 61000001 31000004 - vst v0 -> [r1+4] ; 6:1 (vstore c 0 (v+ (vload a 0) (vload b 0)))
+  0168 - 01000002 20000638 02000000 - mov [0x0638]<c> -> r2 ; 7:12 (aref c 0)
+  0174 - 01000002 32000004 01000000 - mov [r2+4] -> r1 ; 7:12 (aref c 0)
+  0180 - 40000002 100005C8 01000000 - call 0x05c8<print-num>, r1 ; 7:1 (print-num (aref c 0))
+  018C - 51000101 10000020 - out 1, #32 ; 7:24 (write-char 32)
+  0194 - 01000002 20000638 02000000 - mov [0x0638]<c> -> r2 ; 7:51 (aref c 3)
+  01A0 - 01000002 32000010 01000000 - mov [r2+16] -> r1 ; 7:51 (aref c 3)
+  01AC - 40000002 100005C8 01000000 - call 0x05c8<print-num>, r1 ; 7:40 (print-num (aref c 3))
+  01B8 - 51000101 1000000A - out 1, #10 ; 7:63 (write-char 10)
+  01C0 - 01000002 20000630 01000000 - mov [0x0630]<a> -> r1 ; 8:1 (vstore c 0 (v- (vload a 0) (vload b 0)))
+  01CC - 60000001 31000004 - vld [r1+4] -> v0 ; 8:1 (vstore c 0 (v- (vload a 0) (vload b 0)))
+  01D4 - 01000002 20000634 01000000 - mov [0x0634]<b> -> r1 ; 8:1 (vstore c 0 (v- (vload a 0) (vload b 0)))
+  01E0 - 60100001 31000004 - vld [r1+4] -> v1 ; 8:1 (vstore c 0 (v- (vload a 0) (vload b 0)))
+  01E8 - 71001000 - vsub v0, v1 -> v0 ; 8:1 (vstore c 0 (v- (vload a 0) (vload b 0)))
+  01EC - 01000002 20000638 01000000 - mov [0x0638]<c> -> r1 ; 8:1 (vstore c 0 (v- (vload a 0) (vload b 0)))
+  01F8 - 61000001 31000004 - vst v0 -> [r1+4] ; 8:1 (vstore c 0 (v- (vload a 0) (vload b 0)))
+  0200 - 01000002 20000638 02000000 - mov [0x0638]<c> -> r2 ; 9:12 (aref c 0)
+  020C - 01000002 32000004 01000000 - mov [r2+4] -> r1 ; 9:12 (aref c 0)
+  0218 - 40000002 100005C8 01000000 - call 0x05c8<print-num>, r1 ; 9:1 (print-num (aref c 0))
+  0224 - 51000101 10000020 - out 1, #32 ; 9:24 (write-char 32)
+  022C - 01000002 20000638 02000000 - mov [0x0638]<c> -> r2 ; 9:51 (aref c 3)
+  0238 - 01000002 32000010 01000000 - mov [r2+16] -> r1 ; 9:51 (aref c 3)
+  0244 - 40000002 100005C8 01000000 - call 0x05c8<print-num>, r1 ; 9:40 (print-num (aref c 3))
+  0250 - 51000101 1000000A - out 1, #10 ; 9:63 (write-char 10)
+  0258 - 01000002 20000630 01000000 - mov [0x0630]<a> -> r1 ; 10:1 (vstore c 0 (v* (vload a 0) (vload b 0)))
+  0264 - 60000001 31000004 - vld [r1+4] -> v0 ; 10:1 (vstore c 0 (v* (vload a 0) (vload b 0)))
+  026C - 01000002 20000634 01000000 - mov [0x0634]<b> -> r1 ; 10:1 (vstore c 0 (v* (vload a 0) (vload b 0)))
+  0278 - 60100001 31000004 - vld [r1+4] -> v1 ; 10:1 (vstore c 0 (v* (vload a 0) (vload b 0)))
+  0280 - 72001000 - vmul v0, v1 -> v0 ; 10:1 (vstore c 0 (v* (vload a 0) (vload b 0)))
+  0284 - 01000002 20000638 01000000 - mov [0x0638]<c> -> r1 ; 10:1 (vstore c 0 (v* (vload a 0) (vload b 0)))
+  0290 - 61000001 31000004 - vst v0 -> [r1+4] ; 10:1 (vstore c 0 (v* (vload a 0) (vload b 0)))
+  0298 - 01000002 20000638 02000000 - mov [0x0638]<c> -> r2 ; 11:12 (aref c 0)
+  02A4 - 01000002 32000004 01000000 - mov [r2+4] -> r1 ; 11:12 (aref c 0)
+  02B0 - 40000002 100005C8 01000000 - call 0x05c8<print-num>, r1 ; 11:1 (print-num (aref c 0))
+  02BC - 51000101 10000020 - out 1, #32 ; 11:24 (write-char 32)
+  02C4 - 01000002 20000638 02000000 - mov [0x0638]<c> -> r2 ; 11:51 (aref c 3)
+  02D0 - 01000002 32000010 01000000 - mov [r2+16] -> r1 ; 11:51 (aref c 3)
+  02DC - 40000002 100005C8 01000000 - call 0x05c8<print-num>, r1 ; 11:40 (print-num (aref c 3))
+  02E8 - 51000101 1000000A - out 1, #10 ; 11:63 (write-char 10)
+  02F0 - 01000002 20000630 01000000 - mov [0x0630]<a> -> r1 ; 12:1 (vstore c 0 (v/ (vload a 0) (vload b 0)))
+  02FC - 60000001 31000004 - vld [r1+4] -> v0 ; 12:1 (vstore c 0 (v/ (vload a 0) (vload b 0)))
+  0304 - 01000002 20000634 01000000 - mov [0x0634]<b> -> r1 ; 12:1 (vstore c 0 (v/ (vload a 0) (vload b 0)))
+  0310 - 60100001 31000004 - vld [r1+4] -> v1 ; 12:1 (vstore c 0 (v/ (vload a 0) (vload b 0)))
+  0318 - 73001000 - vdiv v0, v1 -> v0 ; 12:1 (vstore c 0 (v/ (vload a 0) (vload b 0)))
+  031C - 01000002 20000638 01000000 - mov [0x0638]<c> -> r1 ; 12:1 (vstore c 0 (v/ (vload a 0) (vload b 0)))
+  0328 - 61000001 31000004 - vst v0 -> [r1+4] ; 12:1 (vstore c 0 (v/ (vload a 0) (vload b 0)))
+  0330 - 01000002 20000638 02000000 - mov [0x0638]<c> -> r2 ; 13:12 (aref c 0)
+  033C - 01000002 32000004 01000000 - mov [r2+4] -> r1 ; 13:12 (aref c 0)
+  0348 - 40000002 100005C8 01000000 - call 0x05c8<print-num>, r1 ; 13:1 (print-num (aref c 0))
+  0354 - 51000101 10000020 - out 1, #32 ; 13:24 (write-char 32)
+  035C - 01000002 20000638 02000000 - mov [0x0638]<c> -> r2 ; 13:51 (aref c 3)
+  0368 - 01000002 32000010 01000000 - mov [r2+16] -> r1 ; 13:51 (aref c 3)
+  0374 - 40000002 100005C8 01000000 - call 0x05c8<print-num>, r1 ; 13:40 (print-num (aref c 3))
+  0380 - 51000101 1000000A - out 1, #10 ; 13:63 (write-char 10)
+  0388 - 01000002 20000630 01000000 - mov [0x0630]<a> -> r1 ; 14:1 (vstore c 0 (v= (vload a 0) (vsplat 16)))
+  0394 - 60000001 31000004 - vld [r1+4] -> v0 ; 14:1 (vstore c 0 (v= (vload a 0) (vsplat 16)))
+  039C - 62100001 10000010 - vsplat #16 -> v1 ; 14:1 (vstore c 0 (v= (vload a 0) (vsplat 16)))
+  03A4 - 7C001000 - vseq v0, v1 -> v0 ; 14:1 (vstore c 0 (v= (vload a 0) (vsplat 16)))
+  03A8 - 01000002 20000638 01000000 - mov [0x0638]<c> -> r1 ; 14:1 (vstore c 0 (v= (vload a 0) (vsplat 16)))
+  03B4 - 61000001 31000004 - vst v0 -> [r1+4] ; 14:1 (vstore c 0 (v= (vload a 0) (vsplat 16)))
+  03BC - 01000002 20000638 02000000 - mov [0x0638]<c> -> r2 ; 15:12 (aref c 0)
+  03C8 - 01000002 32000004 01000000 - mov [r2+4] -> r1 ; 15:12 (aref c 0)
+  03D4 - 40000002 100005C8 01000000 - call 0x05c8<print-num>, r1 ; 15:1 (print-num (aref c 0))
+  03E0 - 51000101 10000020 - out 1, #32 ; 15:24 (write-char 32)
+  03E8 - 01000002 20000638 02000000 - mov [0x0638]<c> -> r2 ; 15:51 (aref c 1)
+  03F4 - 01000002 32000008 01000000 - mov [r2+8] -> r1 ; 15:51 (aref c 1)
+  0400 - 40000002 100005C8 01000000 - call 0x05c8<print-num>, r1 ; 15:40 (print-num (aref c 1))
+  040C - 00000000 - halt ; end of program
+  0410 - 42000001 1000000C - enter #12 ; make-vector: (defun make-vector ...)
+  0418 - 20000002 3800000C 10000000 - cmp [fp+12], #0 ; stdlib.lisp:65:3 (if (or (< n 0) (> n 16383)) nil (let ((...
+  0424 - 33000001 10000440 - jlt 0x0440 ; stdlib.lisp:65:3 (if (or (< n 0) (> n 16383)) nil (let ((...
+  042C - 20000002 3800000C 10003FFF - cmp [fp+12], #16383 ; stdlib.lisp:65:3 (if (or (< n 0) (> n 16383)) nil (let ((...
+  0438 - 36000001 10000454 - jle 0x0454 ; stdlib.lisp:65:3 (if (or (< n 0) (> n 16383)) nil (let ((...
+  0440 - 01000002 10000000 00000000 - mov #0 -> r0 ; stdlib.lisp:65:3 (if (or (< n 0) (> n 16383)) nil (let ((...
+  044C - 30000001 1000054C - jmp 0x054c ; stdlib.lisp:65:3 (if (or (< n 0) (> n 16383)) nil (let ((...
+  0454 - 01000002 2000063C 38FFFFFC - mov [0x063c]<*heap*> -> [fp-4] ; stdlib.lisp:67:7 (let ((v *heap*) (i 0) (next (+ *heap* 4...
+  0460 - 01000002 10000000 38FFFFF8 - mov #0 -> [fp-8] ; stdlib.lisp:67:7 (let ((v *heap*) (i 0) (next (+ *heap* 4...
+  046C - 12000003 3800000C 10000004 01000000 - mul [fp+12], #4 -> r1 ; stdlib.lisp:69:31 (* n 4)
+  047C - 10000004 2000063C 10000004 01000000 38FFFFF4 - add [0x063c]<*heap*>, #4, r1 -> [fp-12] ; stdlib.lisp:69:19 (+ *heap* 4 (* n 4))
+  0490 - 01000002 09000000 01000000 - mov sp -> r1 ; stdlib.lisp:70:22 (stack-pointer)
+  049C - 20000002 38FFFFF4 01000000 - cmp [fp-12], r1 ; stdlib.lisp:70:9 (if (>= next (stack-pointer)) nil (progn...
+  04A8 - 33000001 100004C4 - jlt 0x04c4 ; stdlib.lisp:70:9 (if (>= next (stack-pointer)) nil (progn...
+  04B0 - 01000002 10000000 00000000 - mov #0 -> r0 ; stdlib.lisp:70:9 (if (>= next (stack-pointer)) nil (progn...
+  04BC - 30000001 1000054C - jmp 0x054c ; stdlib.lisp:70:9 (if (>= next (stack-pointer)) nil (progn...
+  04C4 - 01000002 38FFFFF4 2000063C - mov [fp-12] -> [0x063c]<*heap*> ; stdlib.lisp:73:15 (setq *heap* next)
+  04D0 - 01000002 38FFFFFC 01000000 - mov [fp-4] -> r1 ; stdlib.lisp:74:15 (poke v n)
+  04DC - 01000002 3800000C 31000000 - mov [fp+12] -> [r1] ; stdlib.lisp:74:15 (poke v n)
+  04E8 - 20000002 38FFFFF8 3800000C - cmp [fp-8], [fp+12] ; stdlib.lisp:75:15 (while (< i n) (aset v i init) (setq i ...
+  04F4 - 34000001 10000540 - jge 0x0540 ; stdlib.lisp:75:15 (while (< i n) (aset v i init) (setq i ...
+  04FC - 18000003 38FFFFF8 10000002 01000000 - shl [fp-8], #2 -> r1 ; stdlib.lisp:76:17 (aset v i init)
+  050C - 10000003 01000000 38FFFFFC 01000000 - add r1, [fp-4] -> r1 ; stdlib.lisp:76:17 (aset v i init)
+  051C - 01000002 38000008 31000004 - mov [fp+8] -> [r1+4] ; stdlib.lisp:76:17 (aset v i init)
+  0528 - 10000003 38FFFFF8 10000001 38FFFFF8 - add [fp-8], #1 -> [fp-8] ; stdlib.lisp:77:25 (+ i 1)
+  0538 - 30000001 100004E8 - jmp 0x04e8 ; stdlib.lisp:75:15 (while (< i n) (aset v i init) (setq i ...
+  0540 - 01000002 38FFFFFC 00000000 - mov [fp-4] -> r0 ; stdlib.lisp:72:13 (progn (setq *heap* next) (poke v n) (w...
+  054C - 41000001 10000008 - ret #8 ; return from make-vector
+  0554 - 42000001 10000000 - enter #0 ; print-neg: (defun print-neg ...)
+  055C - 20000002 38000008 10FFFFF7 - cmp [fp+8], #-9 ; stdlib.lisp:25:3 (if (< n -9) (print-neg (/ n 10)))
+  0568 - 34000001 1000058C - jge 0x058c ; stdlib.lisp:25:3 (if (< n -9) (print-neg (/ n 10)))
+  0570 - 13000003 38000008 1000000A 01000000 - div [fp+8], #10 -> r1 ; stdlib.lisp:26:18 (/ n 10)
+  0580 - 40000002 10000554 01000000 - call 0x0554<print-neg>, r1 ; stdlib.lisp:26:7 (print-neg (/ n 10))
+  058C - 14000003 38000008 1000000A 02000000 - rem [fp+8], #10 -> r2 ; stdlib.lisp:27:22 (rem n 10)
+  059C - 11000003 10000030 02000000 01000000 - sub #48, r2 -> r1 ; stdlib.lisp:27:15 (- 48 (rem n 10))
+  05AC - 51000101 01000000 - out 1, r1 ; stdlib.lisp:27:3 (write-char (- 48 (rem n 10)))
+  05B4 - 01000002 01000000 00000000 - mov r1 -> r0 ; stdlib.lisp:27:3 (write-char (- 48 (rem n 10)))
+  05C0 - 41000001 10000004 - ret #4 ; return from print-neg
+  05C8 - 42000001 10000000 - enter #0 ; print-num: (defun print-num ...)
+  05D0 - 20000002 38000008 10000000 - cmp [fp+8], #0 ; stdlib.lisp:18:14 (if (< n 0) (progn (write-char 45) n) (...
+  05DC - 34000001 10000600 - jge 0x0600 ; stdlib.lisp:18:14 (if (< n 0) (progn (write-char 45) n) (...
+  05E4 - 51000101 1000002D - out 1, #45 ; stdlib.lisp:19:25 (write-char 45)
+  05EC - 01000002 38000008 01000000 - mov [fp+8] -> r1 ; stdlib.lisp:19:18 (progn (write-char 45) n)
+  05F8 - 30000001 10000610 - jmp 0x0610 ; stdlib.lisp:18:14 (if (< n 0) (progn (write-char 45) n) (...
+  0600 - 11000003 10000000 38000008 01000000 - sub #0, [fp+8] -> r1 ; stdlib.lisp:20:18 (- n)
+  0610 - 40000002 10000554 01000000 - call 0x0554<print-neg>, r1 ; stdlib.lisp:18:3 (print-neg (if (< n 0) (progn (write-cha...
+  061C - 01000002 38000008 00000000 - mov [fp+8] -> r0 ; (defun print-num ...)
+  0628 - 41000001 10000004 - ret #4 ; return from print-num
+  0630 - 00000000 - var_a var a
+  0634 - 00000000 - var_b var b
+  0638 - 00000000 - var_c var c
+  063C - 00000640 - var_*heap* var *heap*
+
+out_stdout: |
+  source LoC: 15 code instr: 146 code bytes: 1584 image bytes: 1600
+  ============================================================
+  10 40
+  6 24
+  16 256
+  4 4
+  0 1
+  ticks: 4669 instructions: 449
+
+out_log: |
+  DEBUG:TICK:      0 PC: 0000 SP: 0000 FP: 0000 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | mov #65536 -> sp ; _start
+  DEBUG:TICK:      9 PC: 000C SP: 10000 FP: 0000 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | enter #0 ; _start
+  DEBUG:TICK:     18 PC: 0014 SP: FFFC FP: FFFC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | call 0x0410, #4, #0 ; 1:9 (make-vector 4 0)
+  DEBUG:TICK:     37 PC: 0410 SP: FFF0 FP: FFFC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | enter #12 ; make-vector: (defun make-vector ...)
+  DEBUG:TICK:     46 PC: 0418 SP: FFE0 FP: FFEC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | cmp [fp+12], #0 ; stdlib.lisp:65:3 (if (or (< n 0) (> n 16383)) nil (let ((...
+  DEBUG:TICK:     56 PC: 0424 SP: FFE0 FP: FFEC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | jlt 0x0440 ; stdlib.lisp:65:3 (if (or (< n 0) (> n 16383)) nil (let ((...
+  DEBUG:TICK:     62 PC: 042C SP: FFE0 FP: FFEC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | cmp [fp+12], #16383 ; stdlib.lisp:65:3 (if (or (< n 0) (> n 16383)) nil (let ((...
+  DEBUG:TICK:     72 PC: 0438 SP: FFE0 FP: FFEC NZVC: 1001 R: 0 0 0 0 0 0 0 0 | jle 0x0454 ; stdlib.lisp:65:3 (if (or (< n 0) (> n 16383)) nil (let ((...
+  DEBUG:TICK:     79 PC: 0454 SP: FFE0 FP: FFEC NZVC: 1001 R: 0 0 0 0 0 0 0 0 | mov [0x063c] -> [fp-4] ; stdlib.lisp:67:7 (let ((v *heap*) (i 0) (next (+ *heap* 4...
+  DEBUG:TICK:     90 PC: 0460 SP: FFE0 FP: FFEC NZVC: 1001 R: 0 0 0 0 0 0 0 0 | mov #0 -> [fp-8] ; stdlib.lisp:67:7 (let ((v *heap*) (i 0) (next (+ *heap* 4...
+  DEBUG:TICK:    100 PC: 046C SP: FFE0 FP: FFEC NZVC: 1001 R: 0 0 0 0 0 0 0 0 | mul [fp+12], #4 -> r1 ; stdlib.lisp:69:31 (* n 4)
+  DEBUG:TICK:    114 PC: 047C SP: FFE0 FP: FFEC NZVC: 0000 R: 0 16 0 0 0 0 0 0 | add [0x063c], #4, r1 -> [fp-12] ; stdlib.lisp:69:19 (+ *heap* 4 (* n 4))
+  DEBUG:TICK:   2043 output: '1'
+  DEBUG:TICK:   2097 output: '0'
+  DEBUG:TICK:   2146 output: ' '
+  DEBUG:TICK:   2346 output: '4'
+  DEBUG:TICK:   2400 output: '0'
+  DEBUG:TICK:   2449 output: '\n'
+  DEBUG:TICK:   2656 output: '6'
+  DEBUG:TICK:   2705 output: ' '
+  DEBUG:TICK:   2905 output: '2'
+  DEBUG:TICK:   2959 output: '4'
+  DEBUG:TICK:   3008 output: '\n'
+  DEBUG:TICK:   3268 output: '1'
+  DEBUG:TICK:   3322 output: '6'
+  DEBUG:TICK:   3371 output: ' '
+  DEBUG:TICK:   3624 output: '2'
+  DEBUG:TICK:   3678 output: '5'
+  DEBUG:TICK:   3732 output: '6'
+  DEBUG:TICK:   3781 output: '\n'
+  DEBUG:TICK:   3988 output: '4'
+  DEBUG:TICK:   4037 output: ' '
+  DEBUG:TICK:   4184 output: '4'
+  DEBUG:TICK:   4233 output: '\n'
+  DEBUG:TICK:   4427 output: '0'
+  DEBUG:TICK:   4476 output: ' '
+  DEBUG:TICK:   4623 output: '1'
+  INFO:output_buffer: '10 40\n6 24\n16 256\n4 4\n0 1'
+
+out_output: |-
+  10 40
+  6 24
+  16 256
+  4 4
+  0 1
+
+out_ticks: 4669
+out_instructions: 449
+out_last_input_tick: -1
+out_first_output_tick: 2043

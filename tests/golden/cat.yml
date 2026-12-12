@@ -1,0 +1,79 @@
+description: Потоковый ввод и вывод до EOF без потери последнего символа
+in_source: |
+  (while (= (in 2) 1)
+    (write-char (read-char)))
+in_stdin: |-
+  Hello
+  CPU!
+in_log_mode: instr
+in_log_limit: 12
+
+expected_output: |-
+  Hello
+  CPU!
+
+out_code: !!binary |
+  AQAAAhABAAAJAAAAQgAAARAAAABQAAIBAQAAACAAAAIBAAAAEAAAATIAAAEQAABIUAAAAQEAAABR
+  AAEBAQAAADAAAAEQAAAUAAAAAA==
+
+out_code_hex: |
+  0000 - 01000002 10010000 09000000 - mov #65536 -> sp ; _start
+  000C - 42000001 10000000 - enter #0 ; _start
+  0014 - 50000201 01000000 - in 2 -> r1 ; 1:11 (in 2)
+  001C - 20000002 01000000 10000001 - cmp r1, #1 ; 1:1 (while (= (in 2) 1) (write-char (read-char)))
+  0028 - 32000001 10000048 - jnz 0x0048 ; 1:1 (while (= (in 2) 1) (write-char (read-char)))
+  0030 - 50000001 01000000 - in 0 -> r1 ; 2:15 (read-char)
+  0038 - 51000101 01000000 - out 1, r1 ; 2:3 (write-char (read-char))
+  0040 - 30000001 10000014 - jmp 0x0014 ; 1:1 (while (= (in 2) 1) (write-char (read-char)))
+  0048 - 00000000 - halt ; end of program
+
+out_stdout: |
+  source LoC: 2 code instr: 9 code bytes: 76 image bytes: 76
+  ============================================================
+  Hello
+  CPU!
+  ticks: 464 instructions: 66
+
+out_log: |
+  DEBUG:TICK:      0 PC: 0000 SP: 0000 FP: 0000 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | mov #65536 -> sp ; _start
+  DEBUG:TICK:      9 PC: 000C SP: 10000 FP: 0000 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | enter #0 ; _start
+  DEBUG:TICK:     18 PC: 0014 SP: FFFC FP: FFFC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | in 2 -> r1 ; 1:11 (in 2)
+  DEBUG:TICK:     25 PC: 001C SP: FFFC FP: FFFC NZVC: 0000 R: 0 1 0 0 0 0 0 0 | cmp r1, #1 ; 1:1 (while (= (in 2) 1) (write-char (read-char)))
+  DEBUG:TICK:     34 PC: 0028 SP: FFFC FP: FFFC NZVC: 0100 R: 0 1 0 0 0 0 0 0 | jnz 0x0048 ; 1:1 (while (= (in 2) 1) (write-char (read-char)))
+  DEBUG:TICK:     40 PC: 0030 SP: FFFC FP: FFFC NZVC: 0100 R: 0 1 0 0 0 0 0 0 | in 0 -> r1 ; 2:15 (read-char)
+  DEBUG:TICK:     43 input: 'H'
+  DEBUG:TICK:     47 PC: 0038 SP: FFFC FP: FFFC NZVC: 0100 R: 0 72 0 0 0 0 0 0 | out 1, r1 ; 2:3 (write-char (read-char))
+  DEBUG:TICK:     53 output: 'H'
+  DEBUG:TICK:     53 PC: 0040 SP: FFFC FP: FFFC NZVC: 0100 R: 0 72 0 0 0 0 0 0 | jmp 0x0014 ; 1:1 (while (= (in 2) 1) (write-char (read-char)))
+  DEBUG:TICK:     60 PC: 0014 SP: FFFC FP: FFFC NZVC: 0100 R: 0 72 0 0 0 0 0 0 | in 2 -> r1 ; 1:11 (in 2)
+  DEBUG:TICK:     67 PC: 001C SP: FFFC FP: FFFC NZVC: 0100 R: 0 1 0 0 0 0 0 0 | cmp r1, #1 ; 1:1 (while (= (in 2) 1) (write-char (read-char)))
+  DEBUG:TICK:     76 PC: 0028 SP: FFFC FP: FFFC NZVC: 0100 R: 0 1 0 0 0 0 0 0 | jnz 0x0048 ; 1:1 (while (= (in 2) 1) (write-char (read-char)))
+  DEBUG:TICK:     82 PC: 0030 SP: FFFC FP: FFFC NZVC: 0100 R: 0 1 0 0 0 0 0 0 | in 0 -> r1 ; 2:15 (read-char)
+  DEBUG:TICK:     85 input: 'e'
+  DEBUG:TICK:     95 output: 'e'
+  DEBUG:TICK:    127 input: 'l'
+  DEBUG:TICK:    137 output: 'l'
+  DEBUG:TICK:    169 input: 'l'
+  DEBUG:TICK:    179 output: 'l'
+  DEBUG:TICK:    211 input: 'o'
+  DEBUG:TICK:    221 output: 'o'
+  DEBUG:TICK:    253 input: '\n'
+  DEBUG:TICK:    263 output: '\n'
+  DEBUG:TICK:    295 input: 'C'
+  DEBUG:TICK:    305 output: 'C'
+  DEBUG:TICK:    337 input: 'P'
+  DEBUG:TICK:    347 output: 'P'
+  DEBUG:TICK:    379 input: 'U'
+  DEBUG:TICK:    389 output: 'U'
+  DEBUG:TICK:    421 input: '!'
+  DEBUG:TICK:    431 output: '!'
+  INFO:output_buffer: 'Hello\nCPU!'
+
+out_output: |-
+  Hello
+  CPU!
+
+out_ticks: 464
+out_instructions: 66
+out_last_input_tick: 421
+out_first_output_tick: 53

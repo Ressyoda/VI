@@ -1,0 +1,90 @@
+description: recursion
+in_source: |
+  (defun factorial (n)
+    (if (<= n 1) 1 (* n (factorial (- n 1)))))
+  (print-num (factorial 5))
+in_stdin: |
+in_log_mode: instr
+in_log_limit: 12
+
+expected_output: |-
+  120
+
+out_code: !!binary |
+  AQAAAhABAAAJAAAAQgAAARAAAABAAAACEAAAPBAAAAUBAAACAAAAAAEAAABAAAACEAABIAEAAAAA
+  AAAAQgAAARAAAAAgAAACOAAACBAAAAE1AAABEAAAbAEAAAIQAAABAAAAADAAAAEQAACkEQAAAzgA
+  AAgQAAABAgAAAEAAAAIQAAA8AgAAAAEAAAIAAAAAAQAAABIAAAM4AAAIAQAAAAAAAABBAAABEAAA
+  BEIAAAEQAAAAIAAAAjgAAAgQ///3NAAAARAAAOQTAAADOAAACBAAAAoBAAAAQAAAAhAAAKwBAAAA
+  FAAAAzgAAAgQAAAKAgAAABEAAAMQAAAwAgAAAAEAAABRAAEBAQAAAAEAAAIBAAAAAAAAAEEAAAEQ
+  AAAEQgAAARAAAAAgAAACOAAACBAAAAA0AAABEAABWFEAAQEQAAAtAQAAAjgAAAgBAAAAMAAAARAA
+  AWgRAAADEAAAADgAAAgBAAAAQAAAAhAAAKwBAAAAAQAAAjgAAAgAAAAAQQAAARAAAAQ=
+
+out_code_hex: |
+  0000 - 01000002 10010000 09000000 - mov #65536 -> sp ; _start
+  000C - 42000001 10000000 - enter #0 ; _start
+  0014 - 40000002 1000003C 10000005 - call 0x003c<factorial>, #5 ; 3:12 (factorial 5)
+  0020 - 01000002 00000000 01000000 - mov r0 -> r1 ; 3:12 (factorial 5)
+  002C - 40000002 10000120 01000000 - call 0x0120<print-num>, r1 ; 3:1 (print-num (factorial 5))
+  0038 - 00000000 - halt ; end of program
+  003C - 42000001 10000000 - enter #0 ; factorial: (defun factorial ...)
+  0044 - 20000002 38000008 10000001 - cmp [fp+8], #1 ; 2:3 (if (<= n 1) 1 (* n (factorial (- n 1))))
+  0050 - 35000001 1000006C - jgt 0x006c ; 2:3 (if (<= n 1) 1 (* n (factorial (- n 1))))
+  0058 - 01000002 10000001 00000000 - mov #1 -> r0 ; 2:3 (if (<= n 1) 1 (* n (factorial (- n 1))))
+  0064 - 30000001 100000A4 - jmp 0x00a4 ; 2:3 (if (<= n 1) 1 (* n (factorial (- n 1))))
+  006C - 11000003 38000008 10000001 02000000 - sub [fp+8], #1 -> r2 ; 2:34 (- n 1)
+  007C - 40000002 1000003C 02000000 - call 0x003c<factorial>, r2 ; 2:23 (factorial (- n 1))
+  0088 - 01000002 00000000 01000000 - mov r0 -> r1 ; 2:23 (factorial (- n 1))
+  0094 - 12000003 38000008 01000000 00000000 - mul [fp+8], r1 -> r0 ; 2:18 (* n (factorial (- n 1)))
+  00A4 - 41000001 10000004 - ret #4 ; return from factorial
+  00AC - 42000001 10000000 - enter #0 ; print-neg: (defun print-neg ...)
+  00B4 - 20000002 38000008 10FFFFF7 - cmp [fp+8], #-9 ; stdlib.lisp:25:3 (if (< n -9) (print-neg (/ n 10)))
+  00C0 - 34000001 100000E4 - jge 0x00e4 ; stdlib.lisp:25:3 (if (< n -9) (print-neg (/ n 10)))
+  00C8 - 13000003 38000008 1000000A 01000000 - div [fp+8], #10 -> r1 ; stdlib.lisp:26:18 (/ n 10)
+  00D8 - 40000002 100000AC 01000000 - call 0x00ac<print-neg>, r1 ; stdlib.lisp:26:7 (print-neg (/ n 10))
+  00E4 - 14000003 38000008 1000000A 02000000 - rem [fp+8], #10 -> r2 ; stdlib.lisp:27:22 (rem n 10)
+  00F4 - 11000003 10000030 02000000 01000000 - sub #48, r2 -> r1 ; stdlib.lisp:27:15 (- 48 (rem n 10))
+  0104 - 51000101 01000000 - out 1, r1 ; stdlib.lisp:27:3 (write-char (- 48 (rem n 10)))
+  010C - 01000002 01000000 00000000 - mov r1 -> r0 ; stdlib.lisp:27:3 (write-char (- 48 (rem n 10)))
+  0118 - 41000001 10000004 - ret #4 ; return from print-neg
+  0120 - 42000001 10000000 - enter #0 ; print-num: (defun print-num ...)
+  0128 - 20000002 38000008 10000000 - cmp [fp+8], #0 ; stdlib.lisp:18:14 (if (< n 0) (progn (write-char 45) n) (...
+  0134 - 34000001 10000158 - jge 0x0158 ; stdlib.lisp:18:14 (if (< n 0) (progn (write-char 45) n) (...
+  013C - 51000101 1000002D - out 1, #45 ; stdlib.lisp:19:25 (write-char 45)
+  0144 - 01000002 38000008 01000000 - mov [fp+8] -> r1 ; stdlib.lisp:19:18 (progn (write-char 45) n)
+  0150 - 30000001 10000168 - jmp 0x0168 ; stdlib.lisp:18:14 (if (< n 0) (progn (write-char 45) n) (...
+  0158 - 11000003 10000000 38000008 01000000 - sub #0, [fp+8] -> r1 ; stdlib.lisp:20:18 (- n)
+  0168 - 40000002 100000AC 01000000 - call 0x00ac<print-neg>, r1 ; stdlib.lisp:18:3 (print-neg (if (< n 0) (progn (write-cha...
+  0174 - 01000002 38000008 00000000 - mov [fp+8] -> r0 ; (defun print-num ...)
+  0180 - 41000001 10000004 - ret #4 ; return from print-num
+
+out_stdout: |
+  source LoC: 3 code instr: 36 code bytes: 392 image bytes: 392
+  ============================================================
+  120
+  ticks: 837 instructions: 79
+
+out_log: |
+  DEBUG:TICK:      0 PC: 0000 SP: 0000 FP: 0000 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | mov #65536 -> sp ; _start
+  DEBUG:TICK:      9 PC: 000C SP: 10000 FP: 0000 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | enter #0 ; _start
+  DEBUG:TICK:     18 PC: 0014 SP: FFFC FP: FFFC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | call 0x003c, #5 ; 3:12 (factorial 5)
+  DEBUG:TICK:     32 PC: 003C SP: FFF4 FP: FFFC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | enter #0 ; factorial: (defun factorial ...)
+  DEBUG:TICK:     41 PC: 0044 SP: FFF0 FP: FFF0 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | cmp [fp+8], #1 ; 2:3 (if (<= n 1) 1 (* n (factorial (- n 1))))
+  DEBUG:TICK:     51 PC: 0050 SP: FFF0 FP: FFF0 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | jgt 0x006c ; 2:3 (if (<= n 1) 1 (* n (factorial (- n 1))))
+  DEBUG:TICK:     58 PC: 006C SP: FFF0 FP: FFF0 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | sub [fp+8], #1 -> r2 ; 2:34 (- n 1)
+  DEBUG:TICK:     72 PC: 007C SP: FFF0 FP: FFF0 NZVC: 0000 R: 0 0 4 0 0 0 0 0 | call 0x003c, r2 ; 2:23 (factorial (- n 1))
+  DEBUG:TICK:     86 PC: 003C SP: FFE8 FP: FFF0 NZVC: 0000 R: 0 0 4 0 0 0 0 0 | enter #0 ; factorial: (defun factorial ...)
+  DEBUG:TICK:     95 PC: 0044 SP: FFE4 FP: FFE4 NZVC: 0000 R: 0 0 4 0 0 0 0 0 | cmp [fp+8], #1 ; 2:3 (if (<= n 1) 1 (* n (factorial (- n 1))))
+  DEBUG:TICK:    105 PC: 0050 SP: FFE4 FP: FFE4 NZVC: 0000 R: 0 0 4 0 0 0 0 0 | jgt 0x006c ; 2:3 (if (<= n 1) 1 (* n (factorial (- n 1))))
+  DEBUG:TICK:    112 PC: 006C SP: FFE4 FP: FFE4 NZVC: 0000 R: 0 0 4 0 0 0 0 0 | sub [fp+8], #1 -> r2 ; 2:34 (- n 1)
+  DEBUG:TICK:    683 output: '1'
+  DEBUG:TICK:    737 output: '2'
+  DEBUG:TICK:    791 output: '0'
+  INFO:output_buffer: '120'
+
+out_output: |-
+  120
+
+out_ticks: 837
+out_instructions: 79
+out_last_input_tick: -1
+out_first_output_tick: 683
