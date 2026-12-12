@@ -38,13 +38,12 @@ class AluR(IntEnum):
     ODV = 2  # знаково расширенное поле value дескриптора OD
     FOUR = 3
     T = 4
-    INDEX = 5   # R[OD.index], в INDEX-смещениях биты [23..20]
+    INDEX = 5  # R[OD.index], в INDEX-смещениях биты [23..20]
     SCALED = 6  # R[OD.index] * 4
-    STEP = 7    # 4 для скалярной операции, 16 для VLD/VST
+    STEP = 7  # 4 для скалярной операции, 16 для VLD/VST
 
 
 class RSel(IntEnum):
-
     OD = 0  # OD.reg
     SP = 1
     FP = 2
@@ -83,6 +82,7 @@ class MAddr(IntEnum):
 class MDin(IntEnum):
     DR = 0
     VLANE = 1
+
 
 FIELDS: list[tuple[str, int]] = [
     ("vwr", 2),
@@ -165,6 +165,7 @@ def encode(signals: dict[str, int]) -> int:
         assert 0 <= value < (1 << width), f"field {name} overflow: {value}"
         word |= value << shift
     return word
+
 
 Signals = dict[str, int | str]
 
@@ -347,62 +348,175 @@ MICROPROGRAM: list[tuple[str | None, str, Signals]] = [
     ("HALT", "halt", _go(Seq.HALT)),
     ("ILLEGAL", "halt (illegal instruction)", _go(Seq.HALT)),
     ("OPV_POSTINC_IMPL", "AR <- R[base]", _mi(_alu(AluL.REG, AluR.ZERO), ar=1)),
-    (None, "DR <- MEM[AR]; R[base] <- R[base] + STEP; ret", _mi(
-        MEM_RD, _alu(AluL.REG, AluR.STEP), _go(Seq.RET), rwr=1, wsel=RSel.OD,
-    )),
-    ("OPV_PREDEC_IMPL", "AR <- R[base] - STEP; R[base] <- AR", _mi(
-        _alu(AluL.REG, AluR.STEP, AluOp.SUB), _go(Seq.JUMP, "OPV_MEM"), ar=1, rwr=1, wsel=RSel.OD,
-    )),
-    ("OPV_INDEX_IMPL", "AR <- R[base] + signed20(disp)", _mi(
-        _alu(AluL.REG, AluR.ODV), ar=1,
-    )),
-    (None, "AR <- AR + R[index]; goto OPV_MEM", _mi(
-        _alu(AluL.AR, AluR.INDEX), _go(Seq.JUMP, "OPV_MEM"), ar=1,
-    )),
-    ("OPV_SCALED_IMPL", "AR <- R[base] + signed20(disp)", _mi(
-        _alu(AluL.REG, AluR.ODV), ar=1,
-    )),
-    (None, "AR <- AR + 4*R[index]; goto OPV_MEM", _mi(
-        _alu(AluL.AR, AluR.SCALED), _go(Seq.JUMP, "OPV_MEM"), ar=1,
-    )),
+    (
+        None,
+        "DR <- MEM[AR]; R[base] <- R[base] + STEP; ret",
+        _mi(
+            MEM_RD,
+            _alu(AluL.REG, AluR.STEP),
+            _go(Seq.RET),
+            rwr=1,
+            wsel=RSel.OD,
+        ),
+    ),
+    (
+        "OPV_PREDEC_IMPL",
+        "AR <- R[base] - STEP; R[base] <- AR",
+        _mi(
+            _alu(AluL.REG, AluR.STEP, AluOp.SUB),
+            _go(Seq.JUMP, "OPV_MEM"),
+            ar=1,
+            rwr=1,
+            wsel=RSel.OD,
+        ),
+    ),
+    (
+        "OPV_INDEX_IMPL",
+        "AR <- R[base] + signed20(disp)",
+        _mi(
+            _alu(AluL.REG, AluR.ODV),
+            ar=1,
+        ),
+    ),
+    (
+        None,
+        "AR <- AR + R[index]; goto OPV_MEM",
+        _mi(
+            _alu(AluL.AR, AluR.INDEX),
+            _go(Seq.JUMP, "OPV_MEM"),
+            ar=1,
+        ),
+    ),
+    (
+        "OPV_SCALED_IMPL",
+        "AR <- R[base] + signed20(disp)",
+        _mi(
+            _alu(AluL.REG, AluR.ODV),
+            ar=1,
+        ),
+    ),
+    (
+        None,
+        "AR <- AR + 4*R[index]; goto OPV_MEM",
+        _mi(
+            _alu(AluL.AR, AluR.SCALED),
+            _go(Seq.JUMP, "OPV_MEM"),
+            ar=1,
+        ),
+    ),
     ("EA_POSTINC_IMPL", "AR <- R[base]", _mi(_alu(AluL.REG, AluR.ZERO), ar=1)),
-    (None, "R[base] <- R[base] + STEP; ret", _mi(
-        _alu(AluL.REG, AluR.STEP), _go(Seq.RET), rwr=1, wsel=RSel.OD,
-    )),
-    ("EA_PREDEC_IMPL", "AR <- R[base] - STEP; R[base] <- AR; ret", _mi(
-        _alu(AluL.REG, AluR.STEP, AluOp.SUB), _go(Seq.RET), ar=1, rwr=1, wsel=RSel.OD,
-    )),
-    ("EA_INDEX_IMPL", "AR <- R[base] + signed20(disp)", _mi(
-        _alu(AluL.REG, AluR.ODV), ar=1,
-    )),
-    (None, "AR <- AR + R[index]; ret", _mi(
-        _alu(AluL.AR, AluR.INDEX), _go(Seq.RET), ar=1,
-    )),
-    ("EA_SCALED_IMPL", "AR <- R[base] + signed20(disp)", _mi(
-        _alu(AluL.REG, AluR.ODV), ar=1,
-    )),
-    (None, "AR <- AR + 4*R[index]; ret", _mi(
-        _alu(AluL.AR, AluR.SCALED), _go(Seq.RET), ar=1,
-    )),
+    (
+        None,
+        "R[base] <- R[base] + STEP; ret",
+        _mi(
+            _alu(AluL.REG, AluR.STEP),
+            _go(Seq.RET),
+            rwr=1,
+            wsel=RSel.OD,
+        ),
+    ),
+    (
+        "EA_PREDEC_IMPL",
+        "AR <- R[base] - STEP; R[base] <- AR; ret",
+        _mi(
+            _alu(AluL.REG, AluR.STEP, AluOp.SUB),
+            _go(Seq.RET),
+            ar=1,
+            rwr=1,
+            wsel=RSel.OD,
+        ),
+    ),
+    (
+        "EA_INDEX_IMPL",
+        "AR <- R[base] + signed20(disp)",
+        _mi(
+            _alu(AluL.REG, AluR.ODV),
+            ar=1,
+        ),
+    ),
+    (
+        None,
+        "AR <- AR + R[index]; ret",
+        _mi(
+            _alu(AluL.AR, AluR.INDEX),
+            _go(Seq.RET),
+            ar=1,
+        ),
+    ),
+    (
+        "EA_SCALED_IMPL",
+        "AR <- R[base] + signed20(disp)",
+        _mi(
+            _alu(AluL.REG, AluR.ODV),
+            ar=1,
+        ),
+    ),
+    (
+        None,
+        "AR <- AR + 4*R[index]; ret",
+        _mi(
+            _alu(AluL.AR, AluR.SCALED),
+            _go(Seq.RET),
+            ar=1,
+        ),
+    ),
     ("ST_POSTINC_IMPL", "AR <- R[base]", _mi(_alu(AluL.REG, AluR.ZERO), ar=1)),
-    (None, "MEM[AR] <- DR; R[base] <- R[base] + STEP", _mi(
-        MEM_WR, _alu(AluL.REG, AluR.STEP), _go(Seq.JUMP, "FETCH"), rwr=1, wsel=RSel.OD,
-    )),
-    ("ST_PREDEC_IMPL", "AR <- R[base] - STEP; R[base] <- AR", _mi(
-        _alu(AluL.REG, AluR.STEP, AluOp.SUB), _go(Seq.JUMP, "ST_MEM"), ar=1, rwr=1, wsel=RSel.OD,
-    )),
-    ("ST_INDEX_IMPL", "AR <- R[base] + signed20(disp)", _mi(
-        _alu(AluL.REG, AluR.ODV), ar=1,
-    )),
-    (None, "AR <- AR + R[index]; goto ST_MEM", _mi(
-        _alu(AluL.AR, AluR.INDEX), _go(Seq.JUMP, "ST_MEM"), ar=1,
-    )),
-    ("ST_SCALED_IMPL", "AR <- R[base] + signed20(disp)", _mi(
-        _alu(AluL.REG, AluR.ODV), ar=1,
-    )),
-    (None, "AR <- AR + 4*R[index]; goto ST_MEM", _mi(
-        _alu(AluL.AR, AluR.SCALED), _go(Seq.JUMP, "ST_MEM"), ar=1,
-    )),
+    (
+        None,
+        "MEM[AR] <- DR; R[base] <- R[base] + STEP",
+        _mi(
+            MEM_WR,
+            _alu(AluL.REG, AluR.STEP),
+            _go(Seq.JUMP, "FETCH"),
+            rwr=1,
+            wsel=RSel.OD,
+        ),
+    ),
+    (
+        "ST_PREDEC_IMPL",
+        "AR <- R[base] - STEP; R[base] <- AR",
+        _mi(
+            _alu(AluL.REG, AluR.STEP, AluOp.SUB),
+            _go(Seq.JUMP, "ST_MEM"),
+            ar=1,
+            rwr=1,
+            wsel=RSel.OD,
+        ),
+    ),
+    (
+        "ST_INDEX_IMPL",
+        "AR <- R[base] + signed20(disp)",
+        _mi(
+            _alu(AluL.REG, AluR.ODV),
+            ar=1,
+        ),
+    ),
+    (
+        None,
+        "AR <- AR + R[index]; goto ST_MEM",
+        _mi(
+            _alu(AluL.AR, AluR.INDEX),
+            _go(Seq.JUMP, "ST_MEM"),
+            ar=1,
+        ),
+    ),
+    (
+        "ST_SCALED_IMPL",
+        "AR <- R[base] + signed20(disp)",
+        _mi(
+            _alu(AluL.REG, AluR.ODV),
+            ar=1,
+        ),
+    ),
+    (
+        None,
+        "AR <- AR + 4*R[index]; goto ST_MEM",
+        _mi(
+            _alu(AluL.AR, AluR.SCALED),
+            _go(Seq.JUMP, "ST_MEM"),
+            ar=1,
+        ),
+    ),
 ]
 
 
@@ -436,7 +550,7 @@ MPROGRAM, OPCODE_MAP, LABELS = assemble()
 def listing() -> str:
     lines = []
     for addr, (label, text, _) in enumerate(MICROPROGRAM):
-        lines.append(f'{addr:3d}  {MPROGRAM[addr]:013X}  {label or "":9} {text}')
+        lines.append(f"{addr:3d}  {MPROGRAM[addr]:013X}  {label or '':9} {text}")
     return "\n".join(lines)
 
 

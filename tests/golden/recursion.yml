@@ -37,23 +37,23 @@ out_code_hex: |
   0094 - 12000003 38000008 01000000 00000000 - mul [fp+8], r1 -> r0 ; 2:18 (* n (factorial (- n 1)))
   00A4 - 41000001 10000004 - ret #4 ; return from factorial
   00AC - 42000001 10000000 - enter #0 ; print-neg: (defun print-neg ...)
-  00B4 - 20000002 38000008 10FFFFF7 - cmp [fp+8], #-9 ; stdlib.lisp:25:3 (if (< n -9) (print-neg (/ n 10)))
-  00C0 - 34000001 100000E4 - jge 0x00e4 ; stdlib.lisp:25:3 (if (< n -9) (print-neg (/ n 10)))
-  00C8 - 13000003 38000008 1000000A 01000000 - div [fp+8], #10 -> r1 ; stdlib.lisp:26:18 (/ n 10)
-  00D8 - 40000002 100000AC 01000000 - call 0x00ac<print-neg>, r1 ; stdlib.lisp:26:7 (print-neg (/ n 10))
-  00E4 - 14000003 38000008 1000000A 02000000 - rem [fp+8], #10 -> r2 ; stdlib.lisp:27:22 (rem n 10)
-  00F4 - 11000003 10000030 02000000 01000000 - sub #48, r2 -> r1 ; stdlib.lisp:27:15 (- 48 (rem n 10))
-  0104 - 51000101 01000000 - out 1, r1 ; stdlib.lisp:27:3 (write-char (- 48 (rem n 10)))
-  010C - 01000002 01000000 00000000 - mov r1 -> r0 ; stdlib.lisp:27:3 (write-char (- 48 (rem n 10)))
+  00B4 - 20000002 38000008 10FFFFF7 - cmp [fp+8], #-9 ; stdlib.lisp:16:3 (if (< n -9) (print-neg (/ n 10)))
+  00C0 - 34000001 100000E4 - jge 0x00e4 ; stdlib.lisp:16:3 (if (< n -9) (print-neg (/ n 10)))
+  00C8 - 13000003 38000008 1000000A 01000000 - div [fp+8], #10 -> r1 ; stdlib.lisp:17:18 (/ n 10)
+  00D8 - 40000002 100000AC 01000000 - call 0x00ac<print-neg>, r1 ; stdlib.lisp:17:7 (print-neg (/ n 10))
+  00E4 - 14000003 38000008 1000000A 02000000 - rem [fp+8], #10 -> r2 ; stdlib.lisp:18:22 (rem n 10)
+  00F4 - 11000003 10000030 02000000 01000000 - sub #48, r2 -> r1 ; stdlib.lisp:18:15 (- 48 (rem n 10))
+  0104 - 51000101 01000000 - out 1, r1 ; stdlib.lisp:18:3 (write-char (- 48 (rem n 10)))
+  010C - 01000002 01000000 00000000 - mov r1 -> r0 ; stdlib.lisp:18:3 (write-char (- 48 (rem n 10)))
   0118 - 41000001 10000004 - ret #4 ; return from print-neg
   0120 - 42000001 10000000 - enter #0 ; print-num: (defun print-num ...)
-  0128 - 20000002 38000008 10000000 - cmp [fp+8], #0 ; stdlib.lisp:18:14 (if (< n 0) (progn (write-char 45) n) (...
-  0134 - 34000001 10000158 - jge 0x0158 ; stdlib.lisp:18:14 (if (< n 0) (progn (write-char 45) n) (...
-  013C - 51000101 1000002D - out 1, #45 ; stdlib.lisp:19:25 (write-char 45)
-  0144 - 01000002 38000008 01000000 - mov [fp+8] -> r1 ; stdlib.lisp:19:18 (progn (write-char 45) n)
-  0150 - 30000001 10000168 - jmp 0x0168 ; stdlib.lisp:18:14 (if (< n 0) (progn (write-char 45) n) (...
-  0158 - 11000003 10000000 38000008 01000000 - sub #0, [fp+8] -> r1 ; stdlib.lisp:20:18 (- n)
-  0168 - 40000002 100000AC 01000000 - call 0x00ac<print-neg>, r1 ; stdlib.lisp:18:3 (print-neg (if (< n 0) (progn (write-cha...
+  0128 - 20000002 38000008 10000000 - cmp [fp+8], #0 ; stdlib.lisp:10:14 (if (< n 0) (progn (write-char 45) n) (...
+  0134 - 34000001 10000158 - jge 0x0158 ; stdlib.lisp:10:14 (if (< n 0) (progn (write-char 45) n) (...
+  013C - 51000101 1000002D - out 1, #45 ; stdlib.lisp:11:25 (write-char 45)
+  0144 - 01000002 38000008 01000000 - mov [fp+8] -> r1 ; stdlib.lisp:11:18 (progn (write-char 45) n)
+  0150 - 30000001 10000168 - jmp 0x0168 ; stdlib.lisp:10:14 (if (< n 0) (progn (write-char 45) n) (...
+  0158 - 11000003 10000000 38000008 01000000 - sub #0, [fp+8] -> r1 ; stdlib.lisp:12:18 (- n)
+  0168 - 40000002 100000AC 01000000 - call 0x00ac<print-neg>, r1 ; stdlib.lisp:10:3 (print-neg (if (< n 0) (progn (write-cha...
   0174 - 01000002 38000008 00000000 - mov [fp+8] -> r0 ; (defun print-num ...)
   0180 - 41000001 10000004 - ret #4 ; return from print-num
 

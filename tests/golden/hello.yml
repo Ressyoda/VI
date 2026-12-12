@@ -21,18 +21,18 @@ out_code_hex: |
   0014 - 40000002 10000024 100000C4 - call 0x0024<print-str>, #196<str0> ; 1:1 (print-str "Hello, World!\n")
   0020 - 00000000 - halt ; end of program
   0024 - 42000001 10000008 - enter #8 ; print-str: (defun print-str ...)
-  002C - 01000002 10000000 38FFFFFC - mov #0 -> [fp-4] ; stdlib.lisp:9:3 (let ((i 0) (n (length s))) (while (< i n...
-  0038 - 01000002 38000008 01000000 - mov [fp+8] -> r1 ; stdlib.lisp:10:12 (length s)
-  0044 - 01000002 31000000 38FFFFF8 - mov [r1] -> [fp-8] ; stdlib.lisp:10:12 (length s)
-  0050 - 20000002 38FFFFFC 38FFFFF8 - cmp [fp-4], [fp-8] ; stdlib.lisp:11:5 (while (< i n) (write-char (aref s i)) (...
-  005C - 34000001 100000B0 - jge 0x00b0 ; stdlib.lisp:11:5 (while (< i n) (write-char (aref s i)) (...
-  0064 - 18000003 38FFFFFC 10000002 02000000 - shl [fp-4], #2 -> r2 ; stdlib.lisp:12:19 (aref s i)
-  0074 - 10000003 02000000 38000008 02000000 - add r2, [fp+8] -> r2 ; stdlib.lisp:12:19 (aref s i)
-  0084 - 01000002 32000004 01000000 - mov [r2+4] -> r1 ; stdlib.lisp:12:19 (aref s i)
-  0090 - 51000101 01000000 - out 1, r1 ; stdlib.lisp:12:7 (write-char (aref s i))
-  0098 - 10000003 38FFFFFC 10000001 38FFFFFC - add [fp-4], #1 -> [fp-4] ; stdlib.lisp:13:15 (+ i 1)
-  00A8 - 30000001 10000050 - jmp 0x0050 ; stdlib.lisp:11:5 (while (< i n) (write-char (aref s i)) (...
-  00B0 - 01000002 38000008 00000000 - mov [fp+8] -> r0 ; stdlib.lisp:9:3 (let ((i 0) (n (length s))) (while (< i n...
+  002C - 01000002 10000000 38FFFFFC - mov #0 -> [fp-4] ; stdlib.lisp:2:3 (let ((i 0) (n (length s))) (while (< i n...
+  0038 - 01000002 38000008 01000000 - mov [fp+8] -> r1 ; stdlib.lisp:3:12 (length s)
+  0044 - 01000002 31000000 38FFFFF8 - mov [r1] -> [fp-8] ; stdlib.lisp:3:12 (length s)
+  0050 - 20000002 38FFFFFC 38FFFFF8 - cmp [fp-4], [fp-8] ; stdlib.lisp:4:5 (while (< i n) (write-char (aref s i)) (s...
+  005C - 34000001 100000B0 - jge 0x00b0 ; stdlib.lisp:4:5 (while (< i n) (write-char (aref s i)) (s...
+  0064 - 18000003 38FFFFFC 10000002 02000000 - shl [fp-4], #2 -> r2 ; stdlib.lisp:5:19 (aref s i)
+  0074 - 10000003 02000000 38000008 02000000 - add r2, [fp+8] -> r2 ; stdlib.lisp:5:19 (aref s i)
+  0084 - 01000002 32000004 01000000 - mov [r2+4] -> r1 ; stdlib.lisp:5:19 (aref s i)
+  0090 - 51000101 01000000 - out 1, r1 ; stdlib.lisp:5:7 (write-char (aref s i))
+  0098 - 10000003 38FFFFFC 10000001 38FFFFFC - add [fp-4], #1 -> [fp-4] ; stdlib.lisp:6:15 (+ i 1)
+  00A8 - 30000001 10000050 - jmp 0x0050 ; stdlib.lisp:4:5 (while (< i n) (write-char (aref s i)) (s...
+  00B0 - 01000002 38000008 00000000 - mov [fp+8] -> r0 ; stdlib.lisp:2:3 (let ((i 0) (n (length s))) (while (< i n...
   00BC - 41000001 10000004 - ret #4 ; return from print-str
   00C4 - 0000000E 00000048 00000065 0000006C - str0 pstr "Hello, World!\n"
   00D4 - 0000006C 0000006F 0000002C 00000020 - 'l' 'o' ',' ' '
@@ -51,14 +51,14 @@ out_log: |
   DEBUG:TICK:      9 PC: 000C SP: 10000 FP: 0000 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | enter #0 ; _start
   DEBUG:TICK:     18 PC: 0014 SP: FFFC FP: FFFC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | call 0x0024, #196 ; 1:1 (print-str "Hello, World!\n")
   DEBUG:TICK:     32 PC: 0024 SP: FFF4 FP: FFFC NZVC: 0000 R: 0 0 0 0 0 0 0 0 | enter #8 ; print-str: (defun print-str ...)
-  DEBUG:TICK:     41 PC: 002C SP: FFE8 FP: FFF0 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | mov #0 -> [fp-4] ; stdlib.lisp:9:3 (let ((i 0) (n (length s))) (while (< i n...
-  DEBUG:TICK:     51 PC: 0038 SP: FFE8 FP: FFF0 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | mov [fp+8] -> r1 ; stdlib.lisp:10:12 (length s)
-  DEBUG:TICK:     61 PC: 0044 SP: FFE8 FP: FFF0 NZVC: 0000 R: 0 196 0 0 0 0 0 0 | mov [r1] -> [fp-8] ; stdlib.lisp:10:12 (length s)
-  DEBUG:TICK:     72 PC: 0050 SP: FFE8 FP: FFF0 NZVC: 0000 R: 0 196 0 0 0 0 0 0 | cmp [fp-4], [fp-8] ; stdlib.lisp:11:5 (while (< i n) (write-char (aref s i)) (...
-  DEBUG:TICK:     83 PC: 005C SP: FFE8 FP: FFF0 NZVC: 1001 R: 0 196 0 0 0 0 0 0 | jge 0x00b0 ; stdlib.lisp:11:5 (while (< i n) (write-char (aref s i)) (...
-  DEBUG:TICK:     89 PC: 0064 SP: FFE8 FP: FFF0 NZVC: 1001 R: 0 196 0 0 0 0 0 0 | shl [fp-4], #2 -> r2 ; stdlib.lisp:12:19 (aref s i)
-  DEBUG:TICK:    103 PC: 0074 SP: FFE8 FP: FFF0 NZVC: 0100 R: 0 196 0 0 0 0 0 0 | add r2, [fp+8] -> r2 ; stdlib.lisp:12:19 (aref s i)
-  DEBUG:TICK:    117 PC: 0084 SP: FFE8 FP: FFF0 NZVC: 0000 R: 0 196 196 0 0 0 0 0 | mov [r2+4] -> r1 ; stdlib.lisp:12:19 (aref s i)
+  DEBUG:TICK:     41 PC: 002C SP: FFE8 FP: FFF0 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | mov #0 -> [fp-4] ; stdlib.lisp:2:3 (let ((i 0) (n (length s))) (while (< i n...
+  DEBUG:TICK:     51 PC: 0038 SP: FFE8 FP: FFF0 NZVC: 0000 R: 0 0 0 0 0 0 0 0 | mov [fp+8] -> r1 ; stdlib.lisp:3:12 (length s)
+  DEBUG:TICK:     61 PC: 0044 SP: FFE8 FP: FFF0 NZVC: 0000 R: 0 196 0 0 0 0 0 0 | mov [r1] -> [fp-8] ; stdlib.lisp:3:12 (length s)
+  DEBUG:TICK:     72 PC: 0050 SP: FFE8 FP: FFF0 NZVC: 0000 R: 0 196 0 0 0 0 0 0 | cmp [fp-4], [fp-8] ; stdlib.lisp:4:5 (while (< i n) (write-char (aref s i)) (s...
+  DEBUG:TICK:     83 PC: 005C SP: FFE8 FP: FFF0 NZVC: 1001 R: 0 196 0 0 0 0 0 0 | jge 0x00b0 ; stdlib.lisp:4:5 (while (< i n) (write-char (aref s i)) (s...
+  DEBUG:TICK:     89 PC: 0064 SP: FFE8 FP: FFF0 NZVC: 1001 R: 0 196 0 0 0 0 0 0 | shl [fp-4], #2 -> r2 ; stdlib.lisp:5:19 (aref s i)
+  DEBUG:TICK:    103 PC: 0074 SP: FFE8 FP: FFF0 NZVC: 0100 R: 0 196 0 0 0 0 0 0 | add r2, [fp+8] -> r2 ; stdlib.lisp:5:19 (aref s i)
+  DEBUG:TICK:    117 PC: 0084 SP: FFE8 FP: FFF0 NZVC: 0000 R: 0 196 196 0 0 0 0 0 | mov [r2+4] -> r1 ; stdlib.lisp:5:19 (aref s i)
   DEBUG:TICK:    133 output: 'H'
   DEBUG:TICK:    216 output: 'e'
   DEBUG:TICK:    299 output: 'l'

@@ -106,8 +106,8 @@ class Mode(IntEnum):
     ABS = 2  # [0x0100]    -- прямая (абсолютная) адресация памяти
     DISP = 3  # [fp-8]     -- косвенная регистровая со смещением
     POSTINC = 4  # [r1]+    -- память по адресу r1, затем r1 += размер операции
-    PREDEC = 5   # -[r1]    -- сначала r1 -= размер операции, затем память
-    INDEX = 6    # [r1+r2+8] -- базовый регистр + индексный + смещение
+    PREDEC = 5  # -[r1]    -- сначала r1 -= размер операции, затем память
+    INDEX = 6  # [r1+r2+8] -- базовый регистр + индексный + смещение
     SCALED_INDEX = 7  # [r1+r2*4+8] -- базовый + 4*индексный + смещение
 
 
@@ -293,7 +293,7 @@ def mnemonic(instr: Instruction) -> str:
     if op in _FORMATS:
         return _FORMATS[op].format(*ops, **fields)
     if op is Opcode.MOV or op in ALU_OPCODES:
-        return f'{op} {", ".join(ops[:-1])} -> {ops[-1]}'
+        return f"{op} {', '.join(ops[:-1])} -> {ops[-1]}"
     return " ".join([str(op), ", ".join(ops)]) if ops else str(op)
 
 

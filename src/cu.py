@@ -5,6 +5,7 @@ from . import microcode as mc
 from .datapath import DataPath, Flags
 from .isa import FP, SP, to_signed
 
+
 def branch_condition(cc: int, flags: Flags) -> bool:
     n, z, v, _ = flags
     return (
@@ -16,6 +17,7 @@ def branch_condition(cc: int, flags: Flags) -> bool:
         z == 0 and n == v,
         z == 1 or n != v,
     )[cc]
+
 
 class ControlUnit:
     def __init__(
@@ -43,10 +45,8 @@ class ControlUnit:
         return branch_condition((self.ir >> 24) & 0xF, self.dp.flags)
 
     def next_mpc(self, mi: mc.MicroInstr) -> int:
-        if mi.seq == mc.Seq.NEXT:
-            return self.mpc + 1
-        if mi.seq in (mc.Seq.JUMP, mc.Seq.CALL):
-            return mi.addr
+        if mi.seq in (mc.Seq.NEXT, mc.Seq.JUMP, mc.Seq.CALL):
+            return self.mpc + 1 if mi.seq == mc.Seq.NEXT else mi.addr
         if mi.seq == mc.Seq.BR:
             return mi.addr if self.condition(mi.cond) != bool(mi.inv) else self.mpc + 1
         if mi.seq == mc.Seq.RET:

@@ -11,18 +11,11 @@ def main() -> None:
         case = read_yaml(path)
         result = run_golden(case)
         if result["out_output"] != case["expected_output"]:
-            raise AssertionError(
-                f"{path.name}: expected {case['expected_output']!r}, "
-                f"actual {result['out_output']!r}"
-            )
+            raise AssertionError(f"{path.name}: expected {case['expected_output']!r}, actual {result['out_output']!r}")
         formatted = format_yaml({**case, **result})
         if path.read_text(encoding="utf-8") != formatted:
             updates.append((path, formatted))
-        print(
-            f"OK {path.stem}: "
-            f"{result['out_ticks']} ticks, "
-            f"{result['out_instructions']} instructions"
-        )
+        print(f"OK {path.stem}: {result['out_ticks']} ticks, {result['out_instructions']} instructions")
     for path, formatted in updates:
         path.write_text(formatted, encoding="utf-8")
     print(f"Updated {len(updates)} of {len(GOLDEN_FILES)} golden files")

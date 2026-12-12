@@ -95,7 +95,7 @@ class DataPath:
     def __init__(self, image: bytes, input_tokens: list[str]) -> None:
         assert len(image) <= MEMORY_SIZE, "program does not fit into memory"
         self.memory = bytearray(MEMORY_SIZE)
-        self.memory[:len(image)] = image
+        self.memory[: len(image)] = image
         self.regs = [0] * 10
         self.pc = 0
         self.ar = 0
@@ -103,21 +103,18 @@ class DataPath:
         self.t = 0
         self.od = 0
         self.flags: Flags = (0, 0, 0, 0)
-        self.vregs = [
-            [0] * VECTOR_LANES
-            for _ in range(VECTOR_REGS)
-        ]
+        self.vregs = [[0] * VECTOR_LANES for _ in range(VECTOR_REGS)]
         self.input_buffer = input_tokens
         self.input_pos = 0
         self.output_buffer: list[str] = []
 
     def read_word(self, addr: int) -> int:
         assert 0 <= addr <= MEMORY_SIZE - 4, f"memory access out of bounds: 0x{addr:x}"
-        return int.from_bytes(self.memory[addr:addr + 4], "big")
+        return int.from_bytes(self.memory[addr : addr + 4], "big")
 
     def write_word(self, addr: int, value: int) -> None:
         assert 0 <= addr <= MEMORY_SIZE - 4, f"memory access out of bounds: 0x{addr:x}"
-        self.memory[addr:addr + 4] = (value & WORD_MASK).to_bytes(4, "big")
+        self.memory[addr : addr + 4] = (value & WORD_MASK).to_bytes(4, "big")
 
     def io_read(self, port: int) -> int:
         if port == 2:
@@ -158,62 +155,7 @@ class DataPath:
         va = (ir >> 16) & 0xF
         vb = (ir >> 12) & 0xF
 
-        reg_out = (
-            self.regs[self.reg_index(mi.rsel)]
-            if mi.alu_l == mc.AluL.REG
-            else 0
-        )
-
-        left = (
-            0,
-            reg_out,
-            self.pc,
-            self.t,
-            self.ar,
-        )[mi.alu_l]
-
-        mode = self.od_mode()
-
-        displacement = (
-            sext20(self.od)
-            if mode in (Mode.INDEX, Mode.SCALED_INDEX)
-            else sext24(self.od)
-        )
-
-        index_reg = (self.od >> 20) & 0xF
-
-        if mi.alu_r in (mc.AluR.INDEX, mc.AluR.SCALED):
-            assert index_reg < len(self.regs), f"bad index register: {index_reg}"
-
-        index_value = (
-            self.regs[index_reg]
-            if index_reg < len(self.regs)
-            else 0
-        )
-
-        step = (
-            4 * VECTOR_LANES
-            if (ir >> 24) in (isa.Opcode.VLD, isa.Opcode.VST)
-            else 4
-        )
-
-        right = (
-            0,
-            self.dr,
-            displacement & WORD_MASK,
-            4,
-            self.t,
-            index_value,
-            index_value * 4,
-            step,
-        )[mi.alu_r]
-
-        alu_out, flags = alu(
-            func if mi.alu_ir else mi.alu_op,
-            left,
-            right,
-            self.flags[3],
-        )
+        alu_out, flags = self._calculate_alu(mi, ir, func)
 
         mem_addr = self.ar if mi.maddr == mc.MAddr.AR else self.pc
 
@@ -230,14 +172,27 @@ class DataPath:
         if mi.mwr:
             self.write_word(
                 mem_addr,
-                self.dr
-                if mi.mdin == mc.MDin.DR
-                else self.vregs[va][mi.vlane],
+                self.dr if mi.mdin == mc.MDin.DR else self.vregs[va][mi.vlane],
             )
 
         if out_1:
             self.io_write(PORT_OUT, self.dr)
 
+        self._write_vector(mi, func=func, vd=vd, va=va, vb=vb, bus=bus)
+        self._latch_registers(mi, alu_out, flags, bus)
+
+        return bus
+
+    def _write_vector(
+        self,
+        mi: mc.MicroInstr,
+        *,
+        func: int,
+        vd: int,
+        va: int,
+        vb: int,
+        bus: int,
+    ) -> None:
         if mi.vwr == mc.VWr.LANE:
             self.vregs[vd][mi.vlane] = bus
 
@@ -254,6 +209,13 @@ class DataPath:
         elif mi.vwr == mc.VWr.SPLAT:
             self.vregs[vd] = [self.dr] * VECTOR_LANES
 
+    def _latch_registers(
+        self,
+        mi: mc.MicroInstr,
+        alu_out: int,
+        flags: Flags,
+        bus: int,
+    ) -> None:
         if mi.rwr:
             self.regs[self.reg_index(mi.wsel)] = alu_out
 
@@ -281,4 +243,65 @@ class DataPath:
         if mi.flags:
             self.flags = flags
 
-        return bus
+    def _calculate_alu(
+        self,
+        mi: mc.MicroInstr,
+        ir: int,
+        func: int,
+    ) -> tuple[int, Flags]:
+        reg_out = self.regs[self.reg_index(mi.rsel)] if mi.alu_l == mc.AluL.REG else 0
+
+        left = (
+            0,
+            reg_out,
+            self.pc,
+            self.t,
+            self.ar,
+        )[mi.alu_l]
+
+        mode = self.od_mode()
+
+        displacement = (
+            sext20(self.od)
+            if mode
+            in (
+                Mode.INDEX,
+                Mode.SCALED_INDEX,
+            )
+            else sext24(self.od)
+        )
+
+        index_reg = (self.od >> 20) & 0xF
+
+        if mi.alu_r in (mc.AluR.INDEX, mc.AluR.SCALED):
+            assert index_reg < len(self.regs), f"bad index register: {index_reg}"
+
+        index_value = self.regs[index_reg] if index_reg < len(self.regs) else 0
+
+        step = (
+            4 * VECTOR_LANES
+            if (ir >> 24)
+            in (
+                isa.Opcode.VLD,
+                isa.Opcode.VST,
+            )
+            else 4
+        )
+
+        right = (
+            0,
+            self.dr,
+            displacement & WORD_MASK,
+            4,
+            self.t,
+            index_value,
+            index_value * 4,
+            step,
+        )[mi.alu_r]
+
+        return alu(
+            func if mi.alu_ir else mi.alu_op,
+            left,
+            right,
+            self.flags[3],
+        )

@@ -2,7 +2,7 @@
 name = "csa-lab4-lisp"
 version = "1.0.0"
 description = "Lisp translator and microcoded CISC processor model (CSA lab 4)."
-authors = ["fareater"]
+authors = ["Иванов Семён Александрович"]
 readme = "README.md"
 package-mode = false
 
@@ -21,7 +21,7 @@ requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "isa.py", "microcode.py", "machine.py", "translator.py"]
+testpaths = ["tests", "src"]
 enable_assertion_pass_hook = true
 addopts = "--doctest-modules"
 log_format = "%(levelname)-7s %(module)s:%(funcName)-13s %(message)s"
@@ -30,7 +30,8 @@ log_format = "%(levelname)-7s %(module)s:%(funcName)-13s %(message)s"
 omit = ["*_test.py"]
 
 [tool.mypy]
-files = ["isa.py", "microcode.py", "machine.py", "translator.py", "generate_goldens.py", "tests"]
+files = ["src", "tests"]
+explicit_package_bases = true
 strict = true
 python_version = "3.11"
 
@@ -44,55 +45,55 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = [
-    "F",     # pyflakes
-    "E",     # pycodestyle errors
-    "W",     # pycodestyle warnings
-    "N",     # pep8-naming
-    "I",     # isort
-    "C90",   # mccabe: цикломатическая сложность
-    "UP",    # pyupgrade
-    "ERA",   # закомментированный код
-    "YTT",   # sys.version
-    "ASYNC", # async
-    "A",     # затенение встроенных имён
-    "B",     # flake8-bugbear
-    "C4",    # comprehensions
-    "COM",   # запятые
-    "FA",    # future annotations
-    "ICN",   # соглашения об импортах
-    "INP",   # __init__.py
-    "PIE",   # flake8-pie
-    "PT",    # pytest-style
-    "Q",     # кавычки
-    "RET",   # return
-    "SIM",   # упрощения
-    "PTH",   # pathlib
-    "TRY",   # try/except
-    "PL",    # pylint
-    "RUF",   # ruff
+    "F",
+    "E",
+    "W",
+    "N",
+    "I",
+    "C90",
+    "UP",
+    "ERA",
+    "YTT",
+    "ASYNC",
+    "A",
+    "B",
+    "C4",
+    "COM",
+    "FA",
+    "ICN",
+    "INP",
+    "PIE",
+    "PT",
+    "Q",
+    "RET",
+    "SIM",
+    "PTH",
+    "TRY",
+    "PL",
+    "RUF",
 ]
+
 ignore = [
-    "COM812",  # конфликтует с форматтером
-    "E501",    # длина строки контролируется форматтером
-    "INP001",  # совместимость с оболочками и скриптами
-    "UP032",   # str.format вместо f-строк -- в стиле примера
-    "PTH123",  # open() понятнее Path.open() для не-Python программистов
-    "PTH118",  # os.path.join -- в стиле примера
-    "PTH120",  # os.path.dirname -- в стиле примера
-    "PTH100",  # os.path.abspath -- в стиле примера
-    "PTH110",  # os.path.exists -- в стиле примера
-    "RUF001",  # кириллица в строках
-    "RUF002",  # кириллица в docstring
-    "RUF003",  # кириллица в комментариях
-    "PLR2004", # магические числа: битовые поля ISA естественно задаются числами
-    "PLR0913", # число аргументов: интерфейс simulation повторяет CLI
-    "TRY003",  # длинные сообщения исключений -- это сообщения транслятора
+    "COM812",
+    "E501",
+    "INP001",
+    "UP032",
+    "PTH123",
+    "PTH118",
+    "PTH120",
+    "PTH100",
+    "PTH110",
+    "RUF001",
+    "RUF002",
+    "RUF003",
+    "PLR2004",
+    "PLR0913",
+    "TRY003",
     "EM101",
     "EM102",
 ]
-unfixable = [
-    "ERA001", # закомментированный код не удаляется автоматически
-]
+
+unfixable = ["ERA001"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10

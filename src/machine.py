@@ -24,6 +24,7 @@ __all__ = [
 
 LOGGER = logging.getLogger(__name__)
 
+
 def load_annotations(listing_file: str) -> dict[int, str]:
     notes: dict[int, str] = {}
     if not os.path.exists(listing_file):
@@ -36,6 +37,7 @@ def load_annotations(listing_file: str) -> dict[int, str]:
                 notes[int(addr, 16)] = comment.strip()
     return notes
 
+
 @dataclass
 class Result:
     output: str
@@ -43,6 +45,7 @@ class Result:
     instructions: int
     last_input_tick: int
     first_output_tick: int
+
 
 def simulation(
     image: bytes,
@@ -106,6 +109,7 @@ def simulation(
         first_output,
     )
 
+
 def main(
     code_file: str,
     input_file: str,
@@ -125,6 +129,7 @@ def main(
     )
     print(result.output)
     print(f"ticks: {result.ticks} instructions: {result.instructions}")
+
 
 if __name__ == "__main__":
     logging.getLogger().setLevel(logging.DEBUG)

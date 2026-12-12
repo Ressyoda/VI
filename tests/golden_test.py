@@ -55,13 +55,12 @@ def format_yaml(obj: dict[str, Any]) -> str:
     previous: Any = None
     for key, value in obj.items():
         values[key] = (
-            LiteralScalarString(value)
-            if isinstance(value, str) and (key in fields or "\n" in value)
-            else value
+            LiteralScalarString(value) if isinstance(value, str) and (key in fields or "\n" in value) else value
         )
-        if len(values) > 1 and key in sections and not (
-            isinstance(previous, str)
-            and (previous.endswith("\n\n") or previous == "\n")
+        if (
+            len(values) > 1
+            and key in sections
+            and not (isinstance(previous, str) and (previous.endswith("\n\n") or previous == "\n"))
         ):
             values.yaml_set_comment_before_after_key(key, before="\n")
         previous = value
@@ -129,9 +128,7 @@ def run_golden(case: dict[str, Any]) -> dict[str, Any]:
 def test_translator_and_machine(golden_path: Path) -> None:
     case = read_yaml(golden_path)
     result = run_golden(case)
-    assert result["out_output"] == case["expected_output"], (
-        f"Wrong algorithm output: {golden_path.name}"
-    )
+    assert result["out_output"] == case["expected_output"], f"Wrong algorithm output: {golden_path.name}"
     for key, actual in result.items():
         assert actual == case[key], f"{golden_path.name}: difference in {key}"
 
