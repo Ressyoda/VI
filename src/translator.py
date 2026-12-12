@@ -5,6 +5,7 @@
 функций стандартной библиотеки -> генерация кода -> компоновка (размещение
 кода и данных, разрешение меток) -> кодирование.
 """
+
 from __future__ import annotations
 
 import functools
@@ -282,9 +283,7 @@ class Compiler:
             if name not in self.functions:
                 self.declare(library[name], origin="stdlib.lisp:")
         self.global_names = {
-            name
-            for f in program + [library[n] for n in self.functions if n in library]
-            for name in setq_targets(f)
+            name for f in program + [library[n] for n in self.functions if n in library] for name in setq_targets(f)
         }
         self.handlers: dict[str, Handler] = {
             "progn": self.gen_progn,
@@ -473,7 +472,7 @@ class Compiler:
         if not args or not isinstance(args[0], Num) or not 0 <= args[0].value <= 0xF:
             raise LispError(f"{self.src}: port number must be a literal 0..15")
         return args[0].value
-    
+
     def gen(self, node: Node, dst: Operand | None) -> None:
         if not isinstance(node, Lst):
             if dst is not None:
@@ -835,7 +834,6 @@ class Compiler:
         self.move(ops[0], dst)
         self.frame.release(d, a, b, *ops)
 
-
     def vector_scalars(self, node: Node, out: list[list[Node]]) -> None:
         name = head_name(node)
         args = node.items[1:] if isinstance(node, Lst) else []
@@ -905,6 +903,7 @@ class Compiler:
         scratch_slots: list[Operand] = []
         pos = 0
         vector_leaves = []
+
         def collect_vector_leaves(expr: Node) -> None:
             kind = head_name(expr)
             if kind in ("vload", "vsplat"):
@@ -912,6 +911,7 @@ class Compiler:
             elif isinstance(expr, Lst):
                 for child in expr.items[1:]:
                     collect_vector_leaves(child)
+
         collect_vector_leaves(args[2])
         for leaf_index, leaf in enumerate([args[:2], *leaves]):
             scalar_values = []
@@ -1040,7 +1040,7 @@ def data_listing(addr: int, item: DataItem, values: list[int]) -> list[str]:
                 note += " " + show(Str(item.text))
         else:
             note = " ".join(repr(chr(v)) for v in part) if item.text is not None else ""
-        lines.append(f'{addr + 4 * i:04X} - {" ".join(f"{v:08X}" for v in part)} - {note}')
+        lines.append(f"{addr + 4 * i:04X} - {' '.join(f'{v:08X}' for v in part)} - {note}")
     return lines
 
 
@@ -1058,7 +1058,7 @@ def link(code: list[Instruction | str], data: list[DataItem], functions: set[str
         chunk = instr.words()
         comment = f"{entries[at]}: {instr.comment}" if at in entries else instr.comment
         hexcode = " ".join(f"{w:08X}" for w in chunk)
-        listing.append(f'{at:04X} - {hexcode} - {instr.mnemonic()}{" ; " + comment if comment else ""}')
+        listing.append(f"{at:04X} - {hexcode} - {instr.mnemonic()}{' ; ' + comment if comment else ''}")
         words.extend(chunk)
     for d in data:
         values = [labels[w] if isinstance(w, str) else w & isa.WORD_MASK for w in d.words]
